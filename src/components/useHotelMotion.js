@@ -102,10 +102,12 @@ export function useHotelMotion(root, page) {
               runway.dataset.scrollActive = 'true';
               const cards = [...track.querySelectorAll('[data-room-card]')];
               const totalLabel = String(cards.length).padStart(2, '0');
+              const lastCard = cards[cards.length - 1];
               let lastTravel = -1;
               let lastActive = 1;
               const measureRooms = () => {
-                const distance = Math.max(0, track.scrollWidth - rail.clientWidth);
+                const contentWidth = lastCard ? lastCard.offsetLeft + lastCard.offsetWidth : 0;
+                const distance = Math.max(0, contentWidth - rail.clientWidth);
                 const travel = Math.round(distance * 0.92);
                 if (travel !== lastTravel) {
                   lastTravel = travel;

@@ -272,6 +272,11 @@ try {
   assert.deepEqual(roomsAxe, [], 'desktop rooms runway axe violations');
   await desktopRooms.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), runwayBounds.startY + runwayBounds.travel);
   await desktopRooms.waitForFunction(() => document.querySelector('[data-rooms-counter]')?.textContent === '09 / 09');
+  const lastRoomBox = await desktopRooms.evaluate(() => {
+    const last = document.querySelector('[data-rooms-track] [data-room-card]:last-child').getBoundingClientRect();
+    return { left: last.left, right: last.right, vw: window.innerWidth };
+  });
+  assert.ok(lastRoomBox.left >= 0 && lastRoomBox.right <= lastRoomBox.vw + 1, '9th card offscreen at end of runway: ' + JSON.stringify(lastRoomBox));
   await desktopRooms.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), Math.max(0, runwayBounds.startY - 220));
   await desktopRooms.waitForFunction(() => {
     const counter = document.querySelector('[data-rooms-counter]')?.textContent;

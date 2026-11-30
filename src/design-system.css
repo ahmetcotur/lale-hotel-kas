@@ -519,7 +519,6 @@ select { font-family: var(--sans); }
   .home-editorial .home-rooms[data-scroll-active="true"] .room-rail-track {
     display: flex;
     gap: 24px;
-    width: max-content;
     will-change: transform;
   }
   .home-editorial .home-rooms[data-scroll-active="true"] .room-rail .room-card {

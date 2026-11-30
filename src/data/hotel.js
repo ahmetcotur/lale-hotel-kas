@@ -5,7 +5,7 @@ export const local = (values, locale) => values[locales.indexOf(locale)] ?? valu
 export const hotel = {
   name: 'Lale Hotel Kaş',
   url: 'https://lalehotelkas.com',
-  logo: '/assets/brand/lale-hotel-kas.png',
+  logo: '/assets/brand/lale-hotel-kas-v2.png',
   address: 'Andifli Mahallesi, Hükümet Caddesi No: 19, Kaş / Antalya',
   phone: '+90 242 836 10 74',
   tel: '+902428361074',

@@ -57,7 +57,7 @@ export function SiteHeader({ locale, page, item }) {
   return (
     <header className="site-header">
       <div className="wrap header-inner">
-        <a className="brand" href={home}><img src={assetUrl(hotel.logo)} width="200" height="45" alt={hotel.name} /></a>
+        <a className="brand" href={home}><img src={assetUrl(hotel.logo)} width="1880" height="600" alt={hotel.name} /></a>
         <nav className="desktop-nav" aria-label={menuLabel}>
           {nav.map(key => <a key={key} href={pathFor(locale, key)} aria-current={page === key || (key === 'rooms' && page === 'room') ? 'page' : undefined}>{local(titles[key], locale)}</a>)}
         </nav>
@@ -81,7 +81,7 @@ export function SiteHeader({ locale, page, item }) {
         if (event.target === drawer.current) drawer.current.close();
       }}>
         <div className="drawer-inner">
-          <div className="drawer-top"><img src={assetUrl(hotel.logo)} width="200" height="45" alt={hotel.name} /><button type="button" className="icon-button" aria-label={local(['Kapat', 'Close', 'Schließen'], locale)} onClick={() => drawer.current.close()}><X aria-hidden="true" /></button></div>
+          <div className="drawer-top"><img src={assetUrl(hotel.logo)} width="1880" height="600" alt={hotel.name} /><button type="button" className="icon-button" aria-label={local(['Kapat', 'Close', 'Schließen'], locale)} onClick={() => drawer.current.close()}><X aria-hidden="true" /></button></div>
           <nav>{['home', ...nav, 'blog', 'booking'].map(key => <a href={pathFor(locale, key)} key={key}>{local(titles[key], locale)}</a>)}</nav>
         </div>
       </dialog>
@@ -125,22 +125,12 @@ export function HotelMap({ locale }) {
 }
 
 export function SiteFooter({ locale, page }) {
-  const [showBooking, setShowBooking] = useState(page !== 'home');
-  useEffect(() => {
-    if (page !== 'home' || !('IntersectionObserver' in window)) return;
-    const search = document.querySelector('.home-search');
-    const observer = new IntersectionObserver(([entry]) => {
-      setShowBooking(entry.boundingClientRect.bottom < (entry.rootBounds?.top ?? 0));
-    }, { rootMargin: '-64px 0px 0px' });
-    if (search) observer.observe(search);
-    return () => observer.disconnect();
-  }, [page]);
   return (
     <>
-      {page !== 'booking' && showBooking && <div className="mobile-booking"><a href={pathFor(locale, 'booking')} className="button">{local(titles.booking, locale)}</a></div>}
+      {page !== 'booking' && page !== 'home' && <div className="mobile-booking"><a href={pathFor(locale, 'booking')} className="button">{local(titles.booking, locale)}</a></div>}
       <footer className="site-footer" id="site-footer">
         <div className="wrap footer-grid">
-          <div><a href={pathFor(locale, 'home')}><img src={assetUrl(hotel.logo)} width="200" height="45" alt={hotel.name} /></a><p>{hotel.address}</p><a href={'tel:' + hotel.tel}>{hotel.phone}</a><br /><a href={'mailto:' + hotel.email}>{hotel.email}</a></div>
+          <div><a href={pathFor(locale, 'home')}><img src={assetUrl(hotel.logo)} width="1880" height="600" alt={hotel.name} /></a><p>{hotel.address}</p><a href={'tel:' + hotel.tel}>{hotel.phone}</a><br /><a href={'mailto:' + hotel.email}>{hotel.email}</a></div>
           <nav aria-label={local(['Otel', 'Hotel', 'Hotel'], locale)}>{['rooms', 'about', 'gallery', 'guide', 'blog', 'contact'].map(key => <a href={pathFor(locale, key)} key={key}>{local(titles[key], locale)}</a>)}</nav>
           <nav aria-label={local(['Politikalar', 'Policies', 'Hinweise'], locale)}>{['privacy', 'cookies', 'kvkk', 'cancellation'].map(key => <a href={pathFor(locale, key)} key={key}>{local(titles[key], locale)}</a>)}</nav>
         </div>

@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App.jsx';
 import './index.css';
+import './home-editorial.css';
+import './design-system.css';
 
 const root = document.getElementById('root');
 const app = <App pathname={window.location.pathname} />;

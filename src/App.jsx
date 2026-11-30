@@ -47,11 +47,14 @@ export function App({ pathname }) {
   return <>
     <a href="#main-content" className="skip-link">{local(['İçeriğe geç', 'Skip to content', 'Zum Inhalt springen'], locale)}</a>
     <SiteHeader {...route} />
-    <main ref={main} id="main-content" tabIndex="-1">
+    <main ref={main} id="main-content" className={page === 'home' ? 'home-editorial' : 'inner-page inner-' + page} tabIndex="-1">
+      <div className="reading-progress" aria-hidden="true" />
+      {page !== 'home' && <nav className="wrap breadcrumbs" aria-label={local(['Sayfa yolu', 'Breadcrumb', 'Brotkrumennavigation'], locale)}><a href={pathFor(locale, 'home')}>{local(['Ana sayfa', 'Home', 'Startseite'], locale)}</a><span aria-hidden="true">/</span><span aria-current="page">{local(titles[page] || titles.missing, locale)}</span></nav>}
       {Page ? <Page {...route} searchOnArrival={searchOnArrival} stay={stay} setStay={setStay} onSearch={() => {
         setStay(stay);
         location.assign(pathFor(locale, 'booking') + '?search=1');
       }} /> : <PageHeading title={local(titles.missing, locale)}><a className="text-link" href={pathFor(locale, 'home')}>{local(['Ana sayfa', 'Home', 'Startseite'], locale)}</a></PageHeading>}
+      {['rooms', 'room', 'about', 'gallery', 'guide', 'post', 'blog'].includes(page) && <section className="wrap journey-next"><div><p className="eyebrow">Lale Hotel Kaş</p><h2>{local(['Şimdi sıra sizin Kaş hikâyenizde.', 'Your Kaş story starts here.', 'Hier beginnt Ihre Geschichte in Kaş.'], locale)}</h2><p>{local(['Size uygun odayı seçin; sorularınız için bize doğrudan ulaşın.', 'Find your room, or get in touch with any questions.', 'Finden Sie Ihr Zimmer oder kontaktieren Sie uns bei Fragen.'], locale)}</p></div><div className="journey-actions"><a className="button" href={pathFor(locale, page === 'rooms' || page === 'room' ? 'booking' : 'rooms')}>{local(titles[page === 'rooms' || page === 'room' ? 'booking' : 'rooms'], locale)}</a><a className="text-link" href={pathFor(locale, 'contact')}>{local(titles.contact, locale)}</a></div></section>}
     </main>
     <AnalyticsConsent locale={locale} page={page} recordPage={() => {
       if (page === 'rooms') track('view_item_list', { items: rooms.map(room => ({ item_id: room.id, item_name: local(room.title, locale) })) });

@@ -12,142 +12,387 @@ export function useHotelMotion(root, page) {
       if (canceled || motionPreference.matches || media) return;
       gsap.registerPlugin(ScrollTrigger);
       media = gsap.matchMedia();
-      media.add('(prefers-reduced-motion: no-preference)', () => {
+      media.add('(prefers-reduced-motion: no-preference)', context => {
         const element = root.current;
         if (!element) return;
+
+        const progress = element.querySelector('.reading-progress');
+        if (progress) {
+          gsap.fromTo(progress, { scaleX: 0 }, {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: element, start: 'top top', end: 'bottom bottom', scrub: true },
+          });
+        }
+
         if (page === 'home') {
           const hero = element.querySelector('.hero');
-          const image = hero?.querySelector('.hero-image img');
-          const content = hero?.querySelector('.hero-content');
-          if (image && content) {
-            gsap.timeline({
-              scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 25%', scrub: .4 },
-              defaults: { ease: 'none' },
-            })
-              .fromTo(image, { scale: 1, yPercent: 0 }, { scale: 1.26, yPercent: 12 }, 0)
-              .fromTo(content, { y: 0 }, { y: -64 }, 0);
-          }
-
-          // Hero'nun tam tersi: otel dış cephe görseli yakın kadrajdan geriye açılır ve yukarı akar
-          const hotelStoryWrap = element.querySelector('.home-story');
-          const hotelPhoto = hotelStoryWrap?.querySelector('.hotel-exterior img');
-          const hotelStory = hotelStoryWrap?.querySelector('div:first-child');
-          if (hotelStoryWrap && hotelPhoto) {
-            const tl = gsap.timeline({
-              scrollTrigger: { trigger: hotelStoryWrap, start: 'top 76%', end: 'bottom 15%', scrub: .5 },
-              defaults: { ease: 'none' },
+          const heroImage = hero?.querySelector('.hero-image img');
+          const heroCopy = hero?.querySelector('.hero-copy');
+          if (heroImage) {
+            gsap.fromTo(heroImage, { scale: 1.05, yPercent: 0 }, {
+              scale: 1.18,
+              yPercent: 6,
+              ease: 'none',
+              scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
             });
-            tl.fromTo(hotelPhoto, { scale: 1.24, yPercent: 10 }, { scale: 1, yPercent: -10 }, 0);
-            if (hotelStory) tl.fromTo(hotelStory, { y: 24 }, { y: -16 }, 0);
           }
-
-          // Yakın mesafe listesi kademeli giriş
-          const nearbyItems = element.querySelectorAll('.home-nearby li');
-          if (nearbyItems.length) {
-            gsap.fromTo(nearbyItems, { y: 20 }, {
-              y: 0, stagger: .08, duration: .65, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: '.home-nearby', start: 'top 78%', once: true },
+          if (heroCopy) {
+            gsap.to(heroCopy, {
+              y: -26,
+              ease: 'none',
+              scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
             });
           }
 
-          // Başlıklar
-          element.querySelectorAll('.home-story h2, .home-rooms h2, .home-breakfast h2, .home-spaces > h2, .hotel-evening h2, .home-guide .section-heading h2, .location-strip h2').forEach(heading => {
-            gsap.fromTo(heading, { y: 22 }, {
-              y: 0, duration: .75, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: heading, start: 'top 78%', once: true },
-            });
-          });
-
-          // Odalar şeridi kartları stagger giriş
-          const railCards = element.querySelectorAll('.room-rail .room-card');
-          if (railCards.length) {
-            gsap.fromTo(railCards, { y: 24 }, {
-              y: 0, stagger: .09, duration: .7, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: '.room-rail', start: 'top 78%', once: true },
+          const watermark = element.querySelector('[data-scroll-watermark]');
+          const watermarkTrack = watermark?.querySelector('[data-watermark-track]');
+          if (watermark && watermarkTrack) {
+            gsap.fromTo(watermarkTrack, { xPercent: -4 }, {
+              xPercent: -24,
+              ease: 'none',
+              scrollTrigger: { trigger: watermark, start: 'top bottom', end: 'bottom top', scrub: true },
             });
           }
 
-          // Kahvaltı metni & görseller zıt yönlü akış + clip reveal
-          const breakfastCopy = element.querySelector('.home-breakfast .breakfast-copy');
-          if (breakfastCopy) {
-            gsap.fromTo(breakfastCopy, { y: 26 }, {
-              y: -16, ease: 'none',
-              scrollTrigger: { trigger: '.home-breakfast', start: 'top 76%', end: 'bottom 15%', scrub: .5 },
-            });
-          }
+          media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+            const cleanups = [];
 
-          element.querySelectorAll('.breakfast-photos, .guide-preview').forEach(group => {
-            gsap.fromTo(group.querySelectorAll('img'), { clipPath: 'inset(0% 0% 32% 0%)', scale: 1.08 }, {
-              clipPath: 'inset(0% 0% 0% 0%)', scale: 1, stagger: .12, ease: 'none',
-              scrollTrigger: { trigger: group, start: 'top 78%', end: 'top 28%', scrub: .4 },
-            });
-          });
+            const scene = element.querySelector('[data-day-scene]');
+            if (scene) {
+              const daySteps = scene.querySelector('.day-steps');
+              const frame1 = scene.querySelector('[data-day-frame="1"]');
+              const frame2 = scene.querySelector('[data-day-frame="2"]');
+              const bar = scene.querySelector('[data-day-bar]');
+              const steps = [...scene.querySelectorAll('[data-day-step]')];
+              if (daySteps && frame1 && frame2) {
+                const tl = gsap.timeline({
+                  scrollTrigger: {
+                    trigger: daySteps,
+                    start: 'top 40%',
+                    end: 'bottom 72%',
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                    onUpdate(self) {
+                      const p = self.progress;
+                      bar?.style.setProperty('transform', 'scaleX(' + (0.15 + p * 0.85).toFixed(3) + ')');
+                      const idx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+                      steps.forEach((stepEl, i) => {
+                        if (i === idx) stepEl.setAttribute('data-active', 'true');
+                        else stepEl.removeAttribute('data-active');
+                      });
+                    },
+                  },
+                });
+                tl.fromTo(frame1, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'none' }, 0);
+                const img1 = frame1.querySelector('img');
+                if (img1) tl.fromTo(img1, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'none' }, 0);
+                tl.fromTo(frame2, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'none' }, 0.45);
+                const img2 = frame2.querySelector('img');
+                if (img2) tl.fromTo(img2, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'none' }, 0.45);
+              }
+            }
 
-          // Bahçe, teras ve manzara üçlü fotoğraflar kademeli yükseliş + iç parallax
-          const spaceFigures = element.querySelectorAll('.home-hotel-photos .photo-figure');
-          if (spaceFigures.length) {
-            gsap.fromTo(spaceFigures, { y: 26 }, {
-              y: 0, stagger: .12, duration: .75, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: '.home-hotel-photos', start: 'top 78%', once: true },
-            });
-            spaceFigures.forEach((fig, idx) => {
-              const img = fig.querySelector('img');
-              if (img) {
-                gsap.fromTo(img, { scale: 1.12, yPercent: idx % 2 === 0 ? 6 : -6 }, {
-                  scale: 1, yPercent: idx % 2 === 0 ? -6 : 6, ease: 'none',
-                  scrollTrigger: { trigger: fig, start: 'top 78%', end: 'bottom 15%', scrub: .5 },
+            const runway = element.querySelector('[data-rooms-runway]');
+            const rail = runway?.querySelector('.room-rail');
+            const track = runway?.querySelector('[data-rooms-track]');
+            const bar = runway?.querySelector('[data-rooms-bar]');
+            const counter = runway?.querySelector('[data-rooms-counter]');
+            if (runway && rail && track) {
+              runway.dataset.scrollActive = 'true';
+              const cards = [...track.querySelectorAll('[data-room-card]')];
+              const totalLabel = String(cards.length).padStart(2, '0');
+              let lastTravel = -1;
+              let lastActive = 1;
+              const measureRooms = () => {
+                const distance = Math.max(0, track.scrollWidth - rail.clientWidth);
+                const travel = Math.round(distance * 0.92);
+                if (travel !== lastTravel) {
+                  lastTravel = travel;
+                  runway.style.setProperty('--rooms-travel', travel + 'px');
+                }
+                return distance;
+              };
+              measureRooms();
+              ScrollTrigger.addEventListener('refreshInit', measureRooms);
+
+              const roomsTween = gsap.to(track, {
+                x: () => -measureRooms(),
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: runway,
+                  start: 'top 146px',
+                  end: 'bottom bottom',
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                  onUpdate(self) {
+                    const p = self.progress;
+                    bar?.style.setProperty('transform', 'scaleX(' + (0.11 + p * 0.89).toFixed(3) + ')');
+                    if (counter) {
+                      const active = Math.min(cards.length, Math.max(1, Math.round(p * (cards.length - 1)) + 1));
+                      if (active !== lastActive) {
+                        lastActive = active;
+                        counter.textContent = String(active).padStart(2, '0') + ' / ' + totalLabel;
+                      }
+                    }
+                  },
+                },
+              });
+
+              const syncKeyboardFocus = event => {
+                if (!event.target?.matches?.(':focus-visible')) return;
+                const focusedCard = event.target.closest('[data-room-card]');
+                const idx = cards.indexOf(focusedCard);
+                const st = roomsTween.scrollTrigger;
+                if (idx < 0 || !st || cards.length <= 1) return;
+                const targetProgress = idx / (cards.length - 1);
+                const y = st.start + (st.end - st.start) * targetProgress;
+                window.scrollTo({ top: y, behavior: 'instant' });
+              };
+              track.addEventListener('focusin', syncKeyboardFocus);
+
+              cleanups.push(() => {
+                ScrollTrigger.removeEventListener('refreshInit', measureRooms);
+                track.removeEventListener('focusin', syncKeyboardFocus);
+                delete runway.dataset.scrollActive;
+                runway.style.removeProperty('--rooms-travel');
+              });
+            }
+
+            const breakfastTriptych = element.querySelector('.breakfast-photos');
+            if (breakfastTriptych) {
+              breakfastTriptych.querySelectorAll('picture img').forEach((img, index) => {
+                const startY = index % 2 === 0 ? -4 : 4;
+                gsap.fromTo(img, { scale: 1.09, yPercent: startY }, {
+                  scale: 1.09,
+                  yPercent: -startY,
+                  ease: 'none',
+                  scrollTrigger: { trigger: '.home-breakfast', start: 'top bottom', end: 'bottom top', scrub: true },
+                });
+              });
+            }
+
+            const seascape = element.querySelector('.story-seascape');
+            if (seascape) {
+              gsap.fromTo(seascape, { clipPath: 'inset(0% 4% 0% 4% round 36px)' }, {
+                clipPath: 'inset(0% 0% 0% 0% round 0px)',
+                ease: 'none',
+                scrollTrigger: { trigger: seascape, start: 'top 88%', end: 'top 28%', scrub: true },
+              });
+            }
+
+            const spaceSpeeds = [
+              [30, -28],
+              [62, -54],
+              [22, -36],
+            ];
+            element.querySelectorAll('.home-hotel-photos .photo-figure').forEach((photo, index) => {
+              const [fromY, toY] = spaceSpeeds[index % spaceSpeeds.length];
+              gsap.fromTo(photo, { y: fromY }, {
+                y: toY,
+                ease: 'none',
+                scrollTrigger: { trigger: photo, start: 'top bottom', end: 'bottom top', scrub: true },
+              });
+              const inner = photo.querySelector('img');
+              if (inner) {
+                gsap.fromTo(inner, { scale: 1.12 }, {
+                  scale: 1,
+                  ease: 'none',
+                  scrollTrigger: { trigger: photo, start: 'top bottom', end: 'bottom top', scrub: true },
                 });
               }
             });
-          }
 
-          // Kaş akşamları: akşam cephe görseli ters zoom + metin akışı
-          const eveningSection = element.querySelector('.hotel-evening');
-          const eveningImg = eveningSection?.querySelector('.hotel-exterior img');
-          const eveningText = eveningSection?.querySelector('div');
-          if (eveningSection && eveningImg) {
-            const evTl = gsap.timeline({
-              scrollTrigger: { trigger: eveningSection, start: 'top 78%', end: 'bottom 15%', scrub: .5 },
-              defaults: { ease: 'none' },
-            });
-            evTl.fromTo(eveningImg, { scale: 1.16, yPercent: 8 }, { scale: 1, yPercent: -8 }, 0);
-            if (eveningText) evTl.fromTo(eveningText, { y: 20 }, { y: -14 }, 0);
-          }
-
-          // Yorum & Aramızda kalsın bölümü
-          element.querySelectorAll('.reviews-invite, .between-us').forEach(block => {
-            gsap.fromTo(block, { y: 24 }, {
-              y: 0, duration: .75, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: block, start: 'top 80%', once: true },
-            });
+            return () => {
+              cleanups.forEach(fn => fn());
+            };
           });
 
-          // İletişim şeridi
+          const storyPhoto = element.querySelector('.home-story .editorial-photo');
+          if (storyPhoto) {
+            gsap.fromTo(storyPhoto, { clipPath: 'inset(14% 0% 0% 0%)' }, {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              ease: 'none',
+              scrollTrigger: { trigger: storyPhoto, start: 'top 92%', end: 'top 48%', scrub: true },
+            });
+            const storyImg = storyPhoto.querySelector('img');
+            if (storyImg) {
+              gsap.fromTo(storyImg, { scale: 1.12, yPercent: -5 }, {
+                scale: 1.02,
+                yPercent: 5,
+                ease: 'none',
+                scrollTrigger: { trigger: storyPhoto, start: 'top bottom', end: 'bottom top', scrub: true },
+              });
+            }
+          }
+
+          const nearbyItems = element.querySelectorAll('.home-nearby li');
+          if (nearbyItems.length) {
+            gsap.fromTo(nearbyItems, { y: 22 }, {
+              y: 0,
+              stagger: 0.06,
+              ease: 'none',
+              scrollTrigger: { trigger: '.home-nearby', start: 'top 92%', end: 'top 58%', scrub: true },
+            });
+          }
+
+          const breakfastPhotos = element.querySelector('.breakfast-photos');
+          if (breakfastPhotos) {
+            gsap.fromTo(breakfastPhotos, { clipPath: 'inset(10% 0% 0% 0%)' }, {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              ease: 'none',
+              scrollTrigger: { trigger: breakfastPhotos, start: 'top 90%', end: 'top 50%', scrub: true },
+            });
+          }
+
+          const seascape = element.querySelector('.story-seascape');
+          const seascapeImg = seascape?.querySelector('img');
+          const seascapeWrap = seascape?.querySelector(':scope > .wrap');
+          if (seascape && seascapeImg) {
+            gsap.fromTo(seascapeImg, { scale: 1.2, yPercent: -6 }, {
+              scale: 1.05,
+              yPercent: 6,
+              ease: 'none',
+              scrollTrigger: { trigger: seascape, start: 'top bottom', end: 'bottom top', scrub: true },
+            });
+          }
+          if (seascape && seascapeWrap) {
+            gsap.fromTo(seascapeWrap, { y: 26 }, {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: seascape, start: 'top 85%', end: 'top 40%', scrub: true },
+            });
+          }
+
+          element.querySelectorAll('.home-guide .journal-card').forEach((card, index) => {
+            gsap.fromTo(card, { y: 22 + index * 12 }, {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 58%', scrub: true },
+            });
+            const cardImg = card.querySelector('.card-photo img');
+            if (cardImg) {
+              gsap.fromTo(cardImg, { scale: 1.1 }, {
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
+              });
+            }
+          });
+
+          const reviewsWrap = element.querySelector('.google-reviews-wrap');
+          if (reviewsWrap) {
+            gsap.fromTo(reviewsWrap, { y: 20 }, {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: reviewsWrap, start: 'top 92%', end: 'top 60%', scrub: true },
+            });
+          }
+
+          const betweenUs = element.querySelector('.between-us');
+          if (betweenUs) {
+            gsap.fromTo(betweenUs, { y: 22 }, {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: betweenUs, start: 'top 92%', end: 'top 62%', scrub: true },
+            });
+          }
+
           const locationStrip = element.querySelector('.location-strip');
           if (locationStrip) {
-            gsap.fromTo(locationStrip, { y: 20 }, {
-              y: 0, duration: .7, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: locationStrip, start: 'top 80%', once: true },
+            gsap.fromTo(locationStrip, { borderTopColor: '#d9cfc4', y: 18 }, {
+              borderTopColor: '#c91068',
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: locationStrip, start: 'top 92%', end: 'top 58%', scrub: true },
             });
           }
+
+          element.querySelectorAll('.day-scene-header h2, .home-story h2, .home-rooms h2, .breakfast-copy h2, .home-spaces > h2, .home-guide h2').forEach(heading => {
+            gsap.fromTo(heading, { y: 24 }, {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: heading, start: 'top 90%', end: 'top 56%', scrub: true },
+            });
+          });
+
+          element.querySelectorAll('.day-step-photo .editorial-photo').forEach(photo => {
+            gsap.fromTo(photo, { clipPath: 'inset(12% 0% 0% 0%)' }, {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.75,
+              ease: 'power2.out',
+              clearProps: 'clipPath',
+              scrollTrigger: { trigger: photo, start: 'top 90%', once: true },
+            });
+          });
         }
 
-        element.querySelectorAll('.editorial-photo, .gallery-section h2').forEach(photo => {
-          ScrollTrigger.create({
-            trigger: photo,
-            start: 'top 92%',
-            once: true,
-            onEnter: () => gsap.fromTo(photo, { y: 12 }, { y: 0, duration: .72, ease: 'power2.out', clearProps: 'transform' }),
+        const seen = new WeakSet();
+        context.add('revealNewContent', () => {
+          if (page === 'home') return;
+          const selector = '.page-intro h1, [data-room-grid] .room-card, .journal-card, .gallery-section h2, .activity';
+          element.querySelectorAll(selector).forEach(target => {
+            if (seen.has(target)) return;
+            seen.add(target);
+            gsap.fromTo(target, { y: 20 }, {
+              y: 0,
+              duration: 0.55,
+              ease: 'power2.out',
+              clearProps: 'transform',
+              scrollTrigger: { trigger: target, start: 'top 90%', once: true },
+            });
           });
         });
-        element.querySelectorAll('[data-room-grid]').forEach(grid => {
-          ScrollTrigger.create({
-            trigger: grid,
-            start: 'top 93%',
-            once: true,
-            onEnter: () => gsap.fromTo(grid.querySelectorAll('[data-room-card]'), { y: 18 }, { y: 0, stagger: 0.075, duration: 0.6, ease: 'power2.out', clearProps: 'transform', overwrite: 'auto' }),
+        context.revealNewContent();
+
+        if (page !== 'home') {
+          const compact = window.matchMedia('(max-width: 760px)').matches;
+          element.querySelectorAll('.inner-page .editorial-photo, .article-photo, .activity > picture').forEach(frame => {
+            const photo = frame.querySelector('img');
+            if (!photo) return;
+            gsap.fromTo(photo, { scale: compact ? 1.09 : 1.18 }, {
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
+            });
           });
+          element.querySelectorAll('.journey-next').forEach(section => {
+            gsap.fromTo(section, { borderTopColor: '#ded6cd' }, {
+              borderTopColor: '#c91068',
+              ease: 'none',
+              scrollTrigger: { trigger: section, start: 'top 90%', end: 'top 55%', scrub: true },
+            });
+          });
+        }
+
+        let refreshFrame;
+        let active = true;
+        const scheduleRefresh = () => {
+          cancelAnimationFrame(refreshFrame);
+          refreshFrame = requestAnimationFrame(() => {
+            if (canceled || !active) return;
+            context.revealNewContent();
+            ScrollTrigger.refresh();
+          });
+        };
+
+        let observer;
+        if (page !== 'home') {
+          observer = new MutationObserver(scheduleRefresh);
+          observer.observe(element, { childList: true, subtree: true });
+        }
+
+        document.fonts.ready.then(() => {
+          if (!canceled && active && element.isConnected && window.scrollY < 40) {
+            ScrollTrigger.refresh();
+          }
         });
+
+        return () => {
+          active = false;
+          observer?.disconnect();
+          cancelAnimationFrame(refreshFrame);
+        };
       }, root);
     }
 

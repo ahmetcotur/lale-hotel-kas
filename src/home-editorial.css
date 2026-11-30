@@ -1,0 +1,69 @@
+/* A slow Mediterranean story. All presentation changes stay on the home page. */
+.home-editorial { --serif: 'DM Serif Display', Georgia, serif; background: #f8f4ed; color: #302b27; }
+.home-editorial .section { padding-block: clamp(72px, 10vw, 150px); }
+.home-editorial h2 { font-size: clamp(2.8rem, 5.8vw, 6rem); line-height: 1.02; letter-spacing: -.045em; font-weight: 400; text-wrap: balance; }
+.home-editorial .eyebrow { letter-spacing: .16em; font-size: .78rem; text-transform: uppercase; }
+.home-editorial .story-hero { min-height: 100svh; color: #fff8e9; }
+.home-editorial .hero::after { background: linear-gradient(180deg,#132c3033 20%,#10252a18 45%,#10252ac9 100%); }
+.home-editorial .hero-content { min-height: 100svh; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-top: 125px; padding-bottom: 55px; }
+.home-editorial .hero-location { margin-bottom: 20px; }
+.home-editorial .hero-content h1 { max-width: 17ch; font-size: clamp(2.7rem,4.8vw,5rem); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 18px; }
+.home-editorial .hero-description { margin: 0 0 25px; font-size: 1.1rem; }
+.home-editorial .button { border-radius: 2px; box-shadow: none; }
+.home-editorial .button-light { background: #fff5df; color: #302b27; }
+.home-editorial .story-intro { padding-block: clamp(80px,12vw,180px); text-align: center; max-width: 1050px; }
+.home-editorial .story-intro h2 { margin: 35px auto; font-size: clamp(3.2rem,7.7vw,7.5rem); }
+.home-editorial .story-intro > p:not(.eyebrow) { max-width: 470px; margin: 0 auto 30px; font-size: 1.15rem; line-height: 1.8; }
+.home-editorial .home-search { margin-top: 0; scroll-margin-top: 110px; padding-block: 28px; border-block: 1px solid #d9cfc4; }
+.home-editorial .home-search .booking-search { border-radius: 0; box-shadow: none; }
+.home-editorial .home-hotel .home-story { grid-template-columns: 1fr 1fr; gap: 10%; align-items: center; }
+.home-editorial .home-story > div { max-width: 520px; }
+.home-editorial .home-hotel .hotel-exterior { width: 100%; max-width: none; }
+.home-editorial .hotel-exterior .editorial-photo { aspect-ratio: 4/5; width: 100%; height: auto; border-radius: 0; overflow: hidden; }
+.home-editorial .home-story p { font-size: 1.05rem; line-height: 1.8; }
+.home-editorial .home-nearby { margin-top: 85px; border-radius: 0; background: transparent; border-top: 1px solid #d9cfc4; padding-top: 35px; }
+.home-editorial .home-rooms { background: #e9e5dc; overflow: clip; }
+.home-editorial .section-heading { gap: 30px; align-items: end; margin-bottom: 45px; }
+.home-editorial .home-rooms h2 { max-width: 10ch; margin-bottom: 0; }
+.home-editorial .room-rail { gap: 30px; padding-block: 10px 28px; }
+.home-editorial .room-rail .room-card { flex-basis: 44%; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.home-editorial .room-rail .card-photo { aspect-ratio: 4/3; border-radius: 0; }
+.home-editorial .room-card-body { padding: 22px 0; }
+.home-editorial .room-card h3 { font-size: clamp(1.7rem,2.4vw,2.6rem); }
+.home-editorial .home-breakfast { gap: 8%; }
+.home-editorial .breakfast-photos { gap: 16px; }
+.home-editorial .breakfast-photos picture { border-radius: 0; }
+.home-editorial .story-seascape { height: 85svh; min-height: 500px; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: end; color: #fff8e9; }
+.home-editorial .story-seascape > picture { position: absolute; inset: 0; z-index: -2; }
+.home-editorial .story-seascape img { width: 100%; height: 100%; object-fit: cover; }
+.home-editorial .story-seascape::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent,#0b292bcc); }
+.home-editorial .story-seascape > div { padding-bottom: 70px; }
+.home-editorial .story-seascape h2 { max-width: 12ch; }
+.home-editorial .home-spaces { border: 0; }
+.home-editorial .home-spaces > h2 { max-width: 12ch; margin-bottom: 60px; }
+.home-editorial .home-hotel-photos { gap: 35px; align-items: start; }
+.home-editorial .home-hotel-photos .photo-figure:nth-child(2) { margin-top: 100px; }
+.home-editorial .home-hotel-photos .editorial-photo { border-radius: 0; aspect-ratio: 3/4; }
+.home-editorial .home-hotel-photos h3 { font-size: 1.8rem; }
+.home-editorial .hotel-evening { margin-top: 120px; gap: 10%; }
+.home-editorial .hotel-evening .hotel-exterior { width: 100%; }
+.home-editorial .home-guide { background: #e4e9e3; }
+.home-editorial .guide-preview article { border-radius: 0; box-shadow: none; background: transparent; }
+.home-editorial .guide-preview .card-photo { border-radius: 0; }
+.home-editorial .location-strip { border-top: 1px solid #d9cfc4; }
+.home-editorial .hero-copy { max-width: 640px; }
+.home-editorial .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+@media (max-width: 760px) {
+  .home-editorial .hero-content { padding-bottom: 42px; }
+  .home-editorial .hero-actions { gap: 10px 12px; }
+  .home-editorial .home-hotel .home-story, .home-editorial .home-breakfast { grid-template-columns: 1fr; gap: 45px; }
+  .home-editorial .home-story > div { max-width: none; }
+  .home-editorial .section-heading { align-items: start; flex-direction: column; }
+  .home-editorial .room-rail .room-card { flex-basis: 85%; }
+  .home-editorial .home-hotel-photos { grid-template-columns: 1fr; gap: 45px; }
+  .home-editorial .home-hotel-photos .photo-figure:nth-child(2) { margin-top: 0; }
+  .home-editorial .home-hotel-photos .editorial-photo { aspect-ratio: 4/3; }
+  .home-editorial .hotel-evening { margin-top: 70px; }
+  .home-editorial .story-seascape { min-height: 480px; height: 70svh; }
+}
+.home-editorial .hero-content h1 { font-weight: 400; }

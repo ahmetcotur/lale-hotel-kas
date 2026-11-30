@@ -5,7 +5,7 @@ import { pathFor, titles } from './routes.js';
 
 const descriptions = {
   home: ['Kaş’ın Küçükçakıl kıyısında, Meis’e bakan odaları ve açık büfe kahvaltısıyla Lale Hotel.', 'Lale Hotel in Küçükçakıl, Kaş, with rooms overlooking Meis and a breakfast buffet.', 'Das Lale Hotel in Küçükçakıl, Kaş, mit Zimmern mit Blick auf Meis und Frühstücksbuffet.'],
-  rooms: ['Deniz, şehir ve dağ manzaralı beş oda kategorisinin fotoğraflarını ve özelliklerini inceleyin.', 'Browse photographs and features for five room categories with sea, town or mountain views.', 'Entdecken Sie fünf Zimmerkategorien mit Meer-, Stadt- oder Bergblick.'],
+  rooms: ['Deniz, şehir ve dağ manzaralı dokuz oda kategorisinin fotoğraflarını ve özelliklerini inceleyin.', 'Browse photographs and features for nine room categories with sea, town or mountain views.', 'Entdecken Sie neun Zimmerkategorien mit Meer-, Stadt- oder Bergblick.'],
   about: ['Lale Hotel Kaş’ın 1970’lere uzanan geçmişi ve 2017 yenilemesi.', 'The history of Lale Hotel Kaş, from the 1970s to its renovation in 2017.', 'Die Geschichte des Lale Hotel Kaş seit den 1970er-Jahren und seine Renovierung 2017.'],
   gallery: ['Kaş kıyısından drone manzaraları ve Lale Hotel Kaş’ın bahçe, kahvaltı ve oda fotoğrafları.', 'Aerial views of the Kaş coast and photos of the garden, breakfast and rooms at Lale Hotel Kaş.', 'Luftaufnahmen der Küste von Kaş und Fotos von Garten, Frühstück und Zimmern im Lale Hotel Kaş.'],
   guide: ['Küçükçakıl, Kekova, dalış ve Likya Yolu için kısa Kaş rehberi.', 'A short Kaş guide to Küçükçakıl, Kekova, diving and the Lycian Way.', 'Ein kurzer Kaş-Reiseführer für Küçükçakıl, Kekova, Tauchen und den Lykischen Weg.'],
@@ -150,8 +150,8 @@ export function metadata({ locale, page, item }) {
       image,
       url,
       containedInPlace: { '@id': hotel.url + '/#hotel' },
-      occupancy: { '@type': 'QuantitativeValue', maxValue: item.maxGuests },
-      floorSize: { '@type': 'QuantitativeValue', value: numericSize, unitCode: 'MTK' },
+      ...(item.maxGuests ? { occupancy: { '@type': 'QuantitativeValue', maxValue: item.maxGuests } } : {}),
+      ...(item.size ? { floorSize: { '@type': 'QuantitativeValue', value: numericSize, unitCode: 'MTK' } } : {}),
     });
   }
 

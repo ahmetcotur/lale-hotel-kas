@@ -206,5 +206,57 @@
   "otel-ic-mekan": [
     1024,
     691
+  ],
+  "editoryal-sabah-kahvalti": [
+    1600,
+    1066
+  ],
+  "editoryal-balkon-keyfi": [
+    1600,
+    888
+  ],
+  "editoryal-bahce-terasi": [
+    1600,
+    1067
+  ],
+  "cati-kati-teras-keyfi": [
+    1600,
+    1425
+  ],
+  "oda-balkon-isik": [
+    1600,
+    1273
+  ],
+  "oda-superior-deniz": [
+    1600,
+    1180
+  ],
+  "oda-deluxe-deniz": [
+    1600,
+    986
+  ],
+  "oda-cift-fransiz": [
+    1600,
+    1141
+  ],
+  "oda-bahce-uc-ayri": [
+    1600,
+    1202
+  ],
+  "oda-bahce-uc-kisilik": [
+    1600,
+    890
+  ],
+  "oda-uc-kisilik-sehir": [
+    1600,
+    1021
+  ],
+  "oda-cati-deniz-lumbuz": [
+    1600,
+    1124
+  ],
+  "oda-cati-terasli": [
+    1600,
+    1169
   ]
 }

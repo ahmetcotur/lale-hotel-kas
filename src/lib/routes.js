@@ -65,7 +65,7 @@ export function matchRoute(path) {
   if (!page) return { locale, page: 'missing' };
   if (!slug) return { locale, page };
   const list = page === 'rooms' ? rooms : page === 'blog' ? posts : [];
-  const item = list.find(entry => local(entry.slug, locale) === slug);
+  const item = list.find(entry => local(entry.slug, locale) === slug || local(entry.legacySlugs || [], locale) === slug);
   return item ? { locale, page: page === 'rooms' ? 'room' : 'post', item } : { locale, page: 'missing' };
 }
 

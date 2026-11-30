@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Mail, Pause, Phone, Play, Search } from 'lucide-react';
-import { breakfastShowcase, hotel, hotelHighlights, hotelNearby, hotelPhotography, hotelSpaces, local, rooms, posts, activities } from '../data/hotel.js';
+import { ChevronLeft, ChevronRight, MapPin, Mail, Phone, Search } from 'lucide-react';
+import { breakfastShowcase, dayInKasSteps, hotel, hotelHighlights, hotelNearby, hotelPhotography, hotelSpaces, local, rooms, posts, activities } from '../data/hotel.js';
 import { analyticsId, track } from '../lib/analytics.js';
 import { pathFor, titles } from '../lib/routes.js';
 import { HotelMap, HotelProfileLinks, PageHeading, Photo, PhotoGallery, GuestReviewsPrompt } from '../components/HotelUI.jsx';
@@ -43,7 +43,7 @@ function Link({ locale, page, item, fragment, children, className = 'text-link' 
   return <a className={className} href={pathFor(locale, page, item) + (fragment ? '#' + fragment : '')}>{children ?? local(titles[page], locale)}</a>;
 }
 
-function RoomCard({ room, locale, heading: Heading = 'h3' }) {
+function RoomCard({ room, locale, heading: Heading = 'h3', featured = false }) {
   return (
     <article className="room-card" data-room-card>
       <a className="room-card-link" href={pathFor(locale, 'room', room)}>
@@ -51,8 +51,10 @@ function RoomCard({ room, locale, heading: Heading = 'h3' }) {
           <Photo name={room.photos[0]} alt="" sizes="(min-width: 900px) 34vw, (min-width: 650px) 50vw, 95vw" />
         </div>
         <div className="room-card-body">
+          {featured && <span className="room-feature">{local(room.feature, locale)}</span>}
           <Heading>{local(room.title, locale)}</Heading>
-          <p>{room.size} m² <span aria-hidden="true">·</span> {room.maxGuests} {local(['kişiye kadar', 'guests maximum', 'Gäste maximal'], locale)}</p>
+          <p>{room.maxGuests ? room.maxGuests + ' ' + local(['kişiye kadar', 'guests maximum', 'Gäste maximal'], locale) : local(['Kapasite için bizimle görüşün', 'Contact us for capacity', 'Kapazität auf Anfrage'], locale)}</p>
+          {featured && <p className="room-description">{local(room.description, locale)}</p>}
           <span className="room-card-action">{local(roomCTA, locale)}</span>
         </div>
       </a>
@@ -61,13 +63,14 @@ function RoomCard({ room, locale, heading: Heading = 'h3' }) {
 }
 
 function FeaturedRooms({ locale }) {
+  const runway = useRef(null);
   const rail = useRef(null);
   const direction = useRef(1);
-  const [playing, setPlaying] = useState(true);
+  const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const title = local(titles.rooms, locale);
-  const featured = [rooms[0], rooms[3], rooms[1], rooms[2], rooms[4]];
+  const featured = rooms;
 
   useEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,19 +81,30 @@ function FeaturedRooms({ locale }) {
   }, []);
 
   function move(amount, auto = false) {
+    if (runway.current?.dataset.scrollActive === 'true') {
+      const stickyTop = 146;
+      const startY = window.scrollY + runway.current.getBoundingClientRect().top - stickyTop;
+      const travel = Math.max(0, runway.current.offsetHeight - (window.innerHeight - stickyTop));
+      const stepY = travel / Math.max(1, featured.length - 1);
+      const targetY = Math.max(startY, Math.min(window.scrollY + stepY * amount, startY + travel));
+      window.scrollTo({ top: targetY, behavior: reducedMotion ? 'instant' : 'smooth' });
+      return;
+    }
     const list = rail.current;
-    const { scrollLeft, scrollWidth, clientWidth, children } = list;
+    if (!list) return;
+    const cards = list.querySelectorAll('[data-room-card]');
+    const { scrollLeft, scrollWidth, clientWidth } = list;
     const end = scrollWidth - clientWidth;
-    const step = children[1].offsetLeft - children[0].offsetLeft;
+    const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 0;
     if (end < 2 || !step) return;
-    if (!auto) setPlaying(false);
     const target = scrollLeft + step * amount;
     list.scrollTo({ left: Math.max(0, Math.min(target, end)), behavior: reducedMotion ? 'instant' : 'smooth' });
     if (auto) direction.current = target >= end - 2 ? -1 : target <= 2 ? 1 : amount;
   }
 
   useEffect(() => {
-    if (!playing || reducedMotion || interacting) return;
+    if (reducedMotion || interacting || focused) return;
+    if (window.matchMedia('(min-width: 900px)').matches) return;
     const observer = new IntersectionObserver(([entry]) => {
       clearInterval(timer);
       if (entry.isIntersecting) timer = setInterval(() => {
@@ -98,54 +112,160 @@ function FeaturedRooms({ locale }) {
       }, 5600);
     }, { threshold: .25 });
     let timer;
-    observer.observe(rail.current);
+    if (rail.current) observer.observe(rail.current);
     return () => {
       observer.disconnect();
       clearInterval(timer);
     };
-  }, [playing, reducedMotion, interacting]);
+  }, [focused, reducedMotion, interacting]);
 
-  return <section id={local(['odalarimiz', 'our-rooms', 'unsere-zimmer'], locale)} className="section section-sand home-rooms">
-    <div className="wrap">
-      <div className="section-heading">
-        <h2>{title}</h2>
-        <div className="room-rail-controls">
-          <Link locale={locale} page="rooms">{local(['Tüm odalar', 'All rooms', 'Alle Zimmer'], locale)}</Link>
-          {!reducedMotion && <button type="button" className="icon-button" onClick={() => setPlaying(!playing)} aria-label={playing ? local(['Kaydırmayı durdur', 'Pause carousel', 'Karussell anhalten'], locale) : local(['Kaydırmayı başlat', 'Play carousel', 'Karussell starten'], locale)}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>}
-          <button type="button" className="icon-button" onClick={() => move(-1)} aria-label={local(['Önceki oda', 'Previous room', 'Vorheriges Zimmer'], locale)}><ChevronLeft size={19} aria-hidden="true" /></button>
-          <button type="button" className="icon-button" onClick={() => move(1)} aria-label={local(['Sonraki oda', 'Next room', 'Nächstes Zimmer'], locale)}><ChevronRight size={19} aria-hidden="true" /></button>
+  return (
+    <section id={local(['odalarimiz', 'our-rooms', 'unsere-zimmer'], locale)} ref={runway} className="section section-sand home-rooms" data-rooms-runway>
+      <div className="home-rooms-sticky">
+        <div className="wrap home-rooms-inner">
+          <div className="section-heading">
+            <div><p className="eyebrow">{local(['Kendinize bir yer seçin', 'Find your place', 'Finden Sie Ihren Platz'], locale)}</p><h2>{local(['Sizin Kaş pencereniz.', 'Your window onto Kaş.', 'Ihr Fenster nach Kaş.'], locale)}</h2></div>
+            <div className="room-rail-controls">
+              <span className="rooms-counter" data-rooms-counter aria-hidden="true">01 / {String(featured.length).padStart(2, '0')}</span>
+              <Link locale={locale} page="rooms">{local(['Tüm odalar', 'All rooms', 'Alle Zimmer'], locale)}</Link>
+              <button type="button" className="icon-button" onClick={() => move(-1)} aria-label={local(['Önceki oda', 'Previous room', 'Vorheriges Zimmer'], locale)}><ChevronLeft size={19} aria-hidden="true" /></button>
+              <button type="button" className="icon-button" onClick={() => move(1)} aria-label={local(['Sonraki oda', 'Next room', 'Nächstes Zimmer'], locale)}><ChevronRight size={19} aria-hidden="true" /></button>
+            </div>
+          </div>
+          <div className="rooms-progress" aria-hidden="true"><span className="rooms-progress-bar" data-rooms-bar /></div>
+          <div className="room-rail" ref={rail} onPointerDown={() => setInteracting(true)} onPointerUp={event => { if (event.pointerType !== 'mouse') setInteracting(false); }} onPointerCancel={() => setInteracting(false)} onPointerEnter={event => {
+            if (event.pointerType === 'mouse') setInteracting(true);
+          }} onPointerLeave={() => setInteracting(false)} onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }} aria-label={title}>
+            <div className="room-rail-track" data-rooms-track>
+              {featured.map(room => <RoomCard room={room} locale={locale} key={room.id} featured />)}
+            </div>
+          </div>
         </div>
       </div>
-      <div className="room-rail" ref={rail} onPointerDown={() => setPlaying(false)} onPointerEnter={event => {
-        if (event.pointerType === 'mouse') setInteracting(true);
-      }} onPointerLeave={() => setInteracting(false)} onFocus={() => setPlaying(false)} aria-label={title}>
-        {featured.map(room => <RoomCard room={room} locale={locale} key={room.id} />)}
-      </div>
+    </section>
+  );
+}
+
+function HomeBookingSearch({ locale, stay, setStay, onSearch }) {
+  const slot = useRef(null);
+  const form = useRef(null);
+  const [docked, setDocked] = useState(false);
+  useEffect(() => {
+    const header = document.querySelector('.site-header');
+    let headerHeight = header?.getBoundingClientRect().height || 76;
+    const syncDocked = () => {
+      if (!slot.current) return;
+      setDocked(slot.current.getBoundingClientRect().bottom < headerHeight);
+    };
+    const measure = () => {
+      if (!slot.current) return;
+      headerHeight = header?.getBoundingClientRect().height || 76;
+      slot.current.style.setProperty('--dock-header', headerHeight + 'px');
+      syncDocked();
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    if (header) resize.observe(header);
+    window.addEventListener('scroll', syncDocked, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      resize.disconnect();
+      window.removeEventListener('scroll', syncDocked);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  useEffect(() => {
+    if (docked || !slot.current || !form.current) return;
+    const syncHeight = () => {
+      if (!slot.current || !form.current) return;
+      slot.current.style.minHeight = form.current.offsetHeight + 'px';
+    };
+    syncHeight();
+    const resize = new ResizeObserver(syncHeight);
+    resize.observe(form.current);
+    return () => resize.disconnect();
+  }, [docked]);
+  return <div ref={slot} id="stay-search" className="wrap home-search-slot">
+    <div ref={form} className={'home-search' + (docked ? ' booking-docked' : '')}>
+      <BookingSearch locale={locale} value={stay} onChange={setStay} onSearch={onSearch} />
     </div>
-  </section>;
+  </div>;
+}
+
+function DayInKasScene({ locale }) {
+  return (
+    <section id={local(['lalede-bir-gun', 'a-day-at-lale', 'ein-tag-im-lale'], locale)} className="wrap section day-scene" data-day-scene aria-labelledby="story-intro-title">
+      <div className="day-scene-header">
+        <p className="eyebrow">{local(['Akdeniz’de bir günün ritmi', 'The rhythm of a day in Kaş', 'Der Rhythmus eines Tages in Kaş'], locale)}</p>
+        <h2 id="story-intro-title">{local(['Bazı yerlere varılmaz. Yerleşilir.', 'Some places feel like you already belong.', 'Manche Orte fühlen sich gleich vertraut an.'], locale)}</h2>
+        <p>{local(['Sabah deniz. Öğleden sonra begonvillerin gölgesi. Akşam, Kaş sokakları. Burada gün, kendi ritmini bulur.', 'Mornings by the sea. Afternoons beneath bougainvillea. Evenings in the streets of Kaş. Here, the day finds its own rhythm.', 'Morgens das Meer. Nachmittags im Schatten der Bougainvilleen. Abends die Gassen von Kaş. Hier findet der Tag seinen eigenen Rhythmus.'], locale)}</p>
+      </div>
+      <div className="day-scene-grid">
+        <div className="day-stage-visual" data-day-visual aria-hidden="true">
+          <div className="day-stage-frames">
+            {dayInKasSteps.map((step, index) => (
+              <figure key={step.photo} className="day-frame" data-day-frame={index}>
+                <Photo name={step.photo} alt="" sizes="(min-width: 900px) 46vw, 92vw" />
+                <figcaption className="day-frame-badge">
+                  <span>{local(step.time, locale)}</span>
+                  <span>{local(step.place, locale)}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="day-stage-meter">
+            <span className="day-stage-bar" data-day-bar />
+          </div>
+        </div>
+        <div className="day-steps">
+          {dayInKasSteps.map((step, index) => (
+            <article key={step.photo} id={step.id ? local(step.id, locale) : undefined} className="day-step" data-day-step={index} data-active={index === 0 ? 'true' : undefined}>
+              <figure className="day-step-photo">
+                <Photo name={step.photo} alt={photoLabel(step.photo, locale)} className="editorial-photo" sizes="(min-width: 900px) 44vw, 92vw" />
+              </figure>
+              <p className="eyebrow day-step-time">{local(step.time, locale)} · {local(step.place, locale)}</p>
+              <h3>{local(step.title, locale)}</h3>
+              <p>{local(step.text, locale)}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function HomePage({ locale, stay, setStay, onSearch }) {
   return (
     <>
-      <section id={local(['ana-sayfa', 'home', 'startseite'], locale)} className="hero">
+      <section id={local(['ana-sayfa', 'home', 'startseite'], locale)} className="hero story-hero">
         <Photo name={hotel.hero} alt={photoLabel(hotel.hero, locale)} priority className="hero-image" />
         <div className="wrap hero-content">
-          <p className="eyebrow">Küçükçakıl · Kaş</p>
-          <h1>{local(['Kaş’ta, Meis’e karşı.', 'In Kaş, looking out to Meis.', 'In Kaş, mit Blick auf Meis.'], locale)}</h1>
-          <Link locale={locale} page="rooms" className="button button-light">{local(['Odaları keşfedin', 'Explore rooms', 'Zimmer entdecken'], locale)}</Link>
+          <div className="hero-copy">
+            <p className="eyebrow hero-location">Küçükçakıl · Kaş · {local(['1970’lerden beri', 'Since the 1970s', 'Seit den 1970ern'], locale)}</p>
+            <h1>{local(['Biraz Kaş. Biraz yavaş.', 'A little Kaş. A slower pace.', 'Ein wenig Kaş. Ein wenig Ruhe.'], locale)}</h1>
+            <p className="hero-description">{local(['Meis’e karşı, Küçükçakıl’da bir aile oteli.', 'A family hotel in Küçükçakıl, facing Meis.', 'Ein Familienhotel in Küçükçakıl, gegenüber Meis.'], locale)}</p>
+            <div className="hero-actions">
+              <a className="button" href="#stay-search">{local(['Tarih seçin', 'Choose dates', 'Reisedaten wählen'], locale)}</a>
+              <Link locale={locale} page="rooms" className="button button-light">{local(['Odaları keşfedin', 'Explore rooms', 'Zimmer entdecken'], locale)}</Link>
+            </div>
+          </div>
         </div>
       </section>
-      <div className="wrap home-search">
-        <BookingSearch locale={locale} value={stay} onChange={setStay} onSearch={onSearch} />
-        <p className="availability-note">{local(['Güncel oda fiyatı ve müsaitlik otelin rezervasyon ekranında gösterilir.', 'The hotel booking system shows live rates and availability.', 'Aktuelle Preise und Verfügbarkeit sehen Sie im Hotelbuchungssystem.'], locale)}</p>
+      <HomeBookingSearch locale={locale} stay={stay} setStay={setStay} onSearch={onSearch} />
+      <DayInKasScene locale={locale} />
+      <div className="scroll-watermark" data-scroll-watermark aria-hidden="true">
+        <div className="scroll-watermark-track" data-watermark-track>
+          <svg className="scroll-watermark-svg" viewBox="0 0 3100 140" aria-hidden="true" focusable="false">
+            <text x="0" y="112">LALE HOTEL KAŞ <tspan>·</tspan> KÜÇÜKÇAKIL <tspan>·</tspan> LALE HOTEL KAŞ</text>
+          </svg>
+        </div>
       </div>
 
       <section id={local(['hakkimizda', 'about-us', 'uber-uns'], locale)} className="wrap section home-hotel">
         <div className="home-story">
           <div>
             <span className="eyebrow">Lale Hotel Kaş</span>
-            <h2>{local(['Küçükçakıl’da bir aile oteli', 'A family hotel in Küçükçakıl', 'Ein Familienhotel in Küçükçakıl'], locale)}</h2>
+            <h2>{local(['Bir aile. Bir adres. Bir dolu hatıra.', 'One family. One place. So many memories.', 'Eine Familie. Ein Ort. Viele Erinnerungen.'], locale)}</h2>
             <p>{local(story, locale)}</p>
             <p>{local(['Sabah açık büfe kahvaltıdan sonra Küçük Çakıl’a yüzmeye inebilir, akşam yemeği için liman çevresine yürüyebilirsiniz. Otelde ücretsiz Wi-Fi ve özel otopark bulunuyor.', 'After the breakfast buffet, head down to Küçük Çakıl for a swim. In the evening, walk to the harbour for dinner. The hotel offers free Wi-Fi and private parking.', 'Nach dem Frühstücksbuffet können Sie zum Baden nach Küçük Çakıl hinuntergehen. Abends erreichen Sie die Restaurants am Hafen zu Fuß. Das Hotel bietet kostenloses WLAN und einen Privatparkplatz.'], locale)}</p>
             <div className="home-hotel-links">
@@ -177,13 +297,17 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
 
       <section className="wrap section split-section home-breakfast">
         <div className="breakfast-copy">
-          <h2>{local(breakfast, locale)}</h2>
+          <p className="eyebrow">{local(breakfast, locale)}</p><h2>{local(['Güne yetişmeyin. Tadını çıkarın.', 'No rush. Just breakfast.', 'Keine Eile. Erst einmal Frühstück.'], locale)}</h2>
           <p>{local(['Otelimizde kahvaltı açık büfe olarak servis edilir.', 'Breakfast is served buffet-style at the hotel.', 'Im Hotel servieren wir das Frühstück als Buffet.'], locale)}</p>
           <Link locale={locale} page="gallery" fragment="breakfast">{local(['Kahvaltı fotoğrafları', 'Breakfast photos', 'Frühstücksfotos'], locale)}</Link>
         </div>
         <BreakfastPhotos locale={locale} />
       </section>
 
+      <section className="story-seascape">
+        <Photo name="meis-balkon-yeni" alt={photoLabel('meis-balkon-yeni', locale)} sizes="100vw" />
+        <div className="wrap"><p className="eyebrow">{local(['Karşınızda Meis', 'Across the water, Meis', 'Gegenüber liegt Meis'], locale)}</p><h2>{local(['Manzaraya biraz zaman ayırın.', 'Make time for the view.', 'Nehmen Sie sich Zeit für den Ausblick.'], locale)}</h2></div>
+      </section>
       <section className="wrap section home-spaces">
         <h2>{local(['Bahçe, teras ve manzara', 'Garden, terrace and sea views', 'Garten, Terrasse und Meerblick'], locale)}</h2>
         <div className="home-hotel-photos">
@@ -195,20 +319,6 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
             </figcaption>
           </figure>)}
         </div>
-        <section id={local(['kas-aksamlari', 'evenings-in-kas', 'abende-in-kas'], locale)} className="hotel-evening">
-          <figure className="photo-figure hotel-exterior">
-            <Photo name="otel-dis-cephe-aksam" alt={photoLabel('otel-dis-cephe-aksam', locale)} className="editorial-photo" sizes="(min-width: 470px) 420px, 92vw" />
-            <figcaption>{local(['Lale Hotel Kaş · Akşam', 'Lale Hotel Kaş · Evening', 'Lale Hotel Kaş · Am Abend'], locale)}</figcaption>
-          </figure>
-          <div>
-            <h2>{local(['Kaş akşamları', 'Evenings in Kaş', 'Abende in Kaş'], locale)}</h2>
-            <p>{local([
-              'Akşam serinliğinde Hükümet Caddesi’nden limana yürüyüp Kaş’ın taş sokaklarına karışabilirsiniz. Dönüşte, begonvillerin arasından geçen bahçe yolu sizi Lale Hotel’in aydınlanan cephesine getirir.',
-              'In the cool of the evening, follow Hükümet Caddesi down to the harbour and wander through the stone-paved streets of Kaş. On your way back, the garden path winds past bougainvillea to the lit-up facade of Lale Hotel.',
-              'In der Abendkühle führt die Hükümet Caddesi hinunter zum Hafen und in die gepflasterten Gassen von Kaş. Auf dem Rückweg gelangen Sie durch den Garten, vorbei an Bougainvilleen, zur beleuchteten Fassade des Lale Hotels.',
-            ], locale)}</p>
-          </div>
-        </section>
       </section>
 
       <section id={local(['aktiviteler', 'activities', 'aktivitaten'], locale)} className="section home-guide">
@@ -227,30 +337,34 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
 }
 
 export function RoomsPage({ locale }) {
+  const [capacity, setCapacity] = useState(0);
+  const matchingRooms = rooms.filter(room => room.maxGuests === null || room.maxGuests >= capacity);
   return (
     <>
-      <PageHeading title={local(titles.rooms, locale)} description={local(['Denize, Kaş sokaklarına ve dağlara bakan beş oda kategorisi.', 'Five room categories with views of the sea, the streets of Kaş or the mountains.', 'Fünf Zimmerkategorien mit Blick auf das Meer, die Gassen von Kaş oder die Berge.'], locale)} />
-      <section className="wrap section section-topless"><div className="card-grid" data-room-grid>{rooms.map(room => <RoomCard room={room} locale={locale} key={room.id} heading="h2" />)}</div></section>
+      <PageHeading title={local(titles.rooms, locale)} description={local(['18 oda, 9 farklı oda tipi. Kaş konaklamanız için size uygun odayı seçin.', '18 rooms, 9 room types. Find your place in Kaş.', '18 Zimmer, 9 Zimmertypen. Finden Sie Ihren Platz in Kaş.'], locale)} />
+      <section className="wrap section section-topless"><div className="room-filter"><label htmlFor="room-capacity">{local(['Kaç kişi konaklayacaksınız?', 'How many guests?', 'Wie viele Gäste?'], locale)}</label><select id="room-capacity" value={capacity} onChange={event => setCapacity(Number(event.target.value))}><option value="0">{local(['Tüm odalar', 'All rooms', 'Alle Zimmer'], locale)}</option>{[...new Set(rooms.map(room => room.maxGuests).filter(Boolean))].sort((a,b) => a-b).map(count => <option key={count} value={count}>{count} {local(['kişi', 'guests', 'Gäste'], locale)}</option>)}</select><span role="status">{matchingRooms.length} {local(['oda kategorisi', 'room categories', 'Zimmerkategorien'], locale)}</span></div><div className="card-grid" data-room-grid>{matchingRooms.map(room => <RoomCard room={room} locale={locale} key={room.id} heading="h2" />)}</div></section>
     </>
   );
 }
 
-export function RoomPage({ locale, item: room }) {
+export function RoomPage({ locale, item: room, stay, setStay }) {
   const title = local(room.title, locale);
   return (
     <>
       <PageHeading title={title}><Link locale={locale} page="rooms" /></PageHeading>
       <section className="wrap room-detail section section-topless">
-        <PhotoGallery locale={locale} label={title} photos={room.photos.map(name => ({ name }))} />
+        <div><PhotoGallery locale={locale} label={title} photos={room.photos.map(name => ({ name }))} /><p className="small muted">{local(room.photoMappingStatus === 'hotel-overview' ? ['Otelin genel görünümü.', 'General view of the hotel.', 'Allgemeine Hotelansicht.'] : ['Fotoğraflar ilgili eski oda kategorisinden örneklerdir; oda düzeni değişebilir.', 'Photos show the related previous room category; layouts may vary.', 'Fotos zeigen die bisherige verwandte Zimmerkategorie; die Aufteilung kann variieren.'], locale)}</p></div>
         <aside className="room-facts">
           <p>{local(room.description, locale)}</p>
           <dl>
-            <div><dt>{local(['Oda alanı', 'Room size', 'Zimmergröße'], locale)}</dt><dd>{room.size} m²</dd></div>
-            <div><dt>{local(['Kapasite', 'Capacity', 'Belegung'], locale)}</dt><dd>{room.maxGuests} {local(['kişiye kadar', 'guests maximum', 'Gäste maximal'], locale)}</dd></div>
+
+            <div><dt>{local(['Kapasite', 'Capacity', 'Belegung'], locale)}</dt><dd>{room.maxGuests || local(['Teyit edilecek', 'To be confirmed', 'Noch zu bestätigen'], locale)}</dd></div>
             <div><dt>{local(['Özellik', 'Feature', 'Merkmal'], locale)}</dt><dd>{local(room.feature, locale)}</dd></div>
           </dl>
-          <a className="button" href={pathFor(locale, 'booking') + '?room=' + room.id}>{local(titles.booking, locale)}</a>
-          <p className="small muted">{local(['Güncel fiyatlar ve müsaitlik otelin rezervasyon ekranında gösterilir.', 'See live rates and availability in the hotel’s booking system.', 'Preise und Verfügbarkeit sehen Sie im Hotelbuchungssystem.'], locale)}</p>
+          <div className="room-date-search"><h3>{local(['Bu oda için tarih seçin', 'Choose dates for this room', 'Reisedaten für dieses Zimmer'], locale)}</h3><BookingSearch locale={locale} roomId={room.id} value={stay} onChange={setStay} onSearch={() => {
+              setStay({ ...stay, roomIds: [room.id] });
+              window.location.assign(pathFor(locale, 'booking') + '?search=1&room=' + room.id);
+            }} /></div>
         </aside>
       </section>
       <section className="section section-sand"><div className="wrap"><div className="section-heading"><h2>{local(['Diğer odalar', 'Other rooms', 'Weitere Zimmer'], locale)}</h2></div><div className="card-grid" data-room-grid>{rooms.filter(entry => entry !== room).slice(0, 3).map(entry => <RoomCard key={entry.id} locale={locale} room={entry} />)}</div></div></section>
@@ -261,7 +375,7 @@ export function RoomPage({ locale, item: room }) {
 export function AboutPage({ locale }) {
   return (
     <>
-      <PageHeading title={local(titles.about, locale)} />
+      <PageHeading title={local(titles.about, locale)} description={local(['1970’lerden bugüne, Küçükçakıl’da aynı adreste bir aile hikâyesi.', 'A family story at the same address in Küçükçakıl since the 1970s.', 'Eine Familiengeschichte an derselben Adresse in Küçükçakıl seit den 1970ern.'], locale)} />
       <section className="wrap section section-topless split-section">
         <HotelExterior locale={locale} priority />
         <div><h2>{local(['Küçükçakıl’daki adresiniz', 'Our address in Küçükçakıl', 'Unsere Adresse in Küçükçakıl'], locale)}</h2><p>{local(story, locale)}</p><Link locale={locale} page="contact" /></div>
@@ -314,7 +428,7 @@ export function GalleryPage({ locale }) {
   ];
   return <>
     <PageHeading title={local(titles.gallery, locale)} description={local(['Kaş kıyısının drone kareleri, Lale Hotel’in bahçesi, açık büfe kahvaltısı ve odaları.', 'Aerial views of the Kaş coast, plus photos of Lale Hotel’s garden, breakfast buffet and rooms.', 'Luftaufnahmen der Küste von Kaş sowie Fotos vom Garten, Frühstücksbuffet und den Zimmern des Lale Hotels.'], locale)} />
-    <div className="wrap section section-topless gallery-sections">
+    <nav className="wrap gallery-jumps" aria-label={local(['Fotoğraf kategorileri', 'Photo categories', 'Fotokategorien'], locale)}>{groups.map(group => <a href={'#' + group.key} key={group.key}>{local(group.heading, locale)}<span>{group.photos.length}</span></a>)}</nav><div className="wrap section section-topless gallery-sections">
       {groups.map(group => <section className="gallery-section" id={group.key} data-gallery={group.key} key={group.key}>
         <h2>{local(group.heading, locale)}</h2>
         <PhotoGallery grid featured={group.key === 'breakfast'} locale={locale} label={local(group.heading, locale)} photos={group.photos} />
@@ -339,11 +453,11 @@ export function BlogPage({ locale }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(null);
   const visible = posts.filter(post => (!category || post.category[0] === category) && [local(post.title, locale), local(post.intro, locale), local(post.category, locale)].join(' ').toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
-  return <><PageHeading title={local(titles.blog, locale)} /><section className="wrap section section-topless"><div className="journal-toolbar">
+  return <><PageHeading title={local(titles.blog, locale)} description={local(['Kaş günleriniz için rotalar, küçük keşifler ve kıyıdan notlar.', 'Routes, small discoveries and coastal notes for your days in Kaş.', 'Routen, kleine Entdeckungen und Küstennotizen für Ihre Tage in Kaş.'], locale)} /><section className="wrap section section-topless"><div className="journal-toolbar">
     <label className="journal-search"><Search size={18} aria-hidden="true" /><span className="sr-only">{local(['Yazı ara', 'Search articles', 'Beiträge suchen'], locale)}</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={local(['Yazı ara', 'Search articles', 'Beiträge suchen'], locale)} /></label>
     <button type="button" className="choice" aria-pressed={!category} onClick={() => setCategory(null)}>{local(['Tümü', 'All', 'Alle'], locale)}</button>
     {posts.map(post => <button type="button" className="choice" aria-pressed={category === post.category[0]} onClick={() => setCategory(post.category[0])} key={post.id}>{local(post.category, locale)}</button>)}
-  </div><div className="journal-grid">{visible.map(post => <PostCard post={post} locale={locale} key={post.id} />)}</div>{!visible.length && <p role="status">{local(['Sonuç bulunamadı.', 'No articles found.', 'Keine Beiträge gefunden.'], locale)}</p>}</section></>;
+  </div><div className="journal-grid">{visible.map(post => <PostCard post={post} locale={locale} key={post.id} />)}</div>{!visible.length && <div className="empty-results" role="status"><h2>{local(['Bir başka keşfe ne dersiniz?', 'Try another discovery.', 'Lust auf eine andere Entdeckung?'], locale)}</h2><p>{local(['Bu aramaya uygun yazı bulunamadı. Filtreleri temizleyip tüm yazılara göz atabilirsiniz.', 'No articles match your search. Clear the filters to see all stories.', 'Keine Beiträge passen zu Ihrer Suche. Setzen Sie die Filter zurück, um alle Beiträge zu sehen.'], locale)}</p><button className="button button-outline" onClick={() => {setQuery(''); setCategory(null);}}>{local(['Tüm yazıları göster', 'Show all articles', 'Alle Beiträge anzeigen'], locale)}</button></div>}</section></>;
 }
 
 export function PostPage({ locale, item }) {
@@ -351,13 +465,18 @@ export function PostPage({ locale, item }) {
 }
 
 export function ContactPage({ locale }) {
-  const [sent, setSent] = useState(false);
+  const [draft, setDraft] = useState(null);
   function sendMail(event) {
     event.preventDefault();
     track('contact_submit', { contact_method: 'form' });
-    setSent(true);
+    const data = new FormData(event.currentTarget);
+    setDraft({
+      name: String(data.get('name') ?? '').trim(),
+      email: String(data.get('email') ?? '').trim(),
+      message: String(data.get('message') ?? '').trim(),
+    });
   }
-  return <><PageHeading title={local(titles.contact, locale)} /><section className="wrap section section-topless contact-grid">
+  return <><PageHeading title={local(titles.contact, locale)} description={local(['Yol tarifi, oda seçimi veya konaklamanızla ilgili sorularınız için buradayız.', 'Directions, room choices or questions about your stay. We are here to help.', 'Anreise, Zimmerwahl oder Fragen zu Ihrem Aufenthalt. Wir helfen Ihnen gerne.'], locale)} /><section className="wrap section section-topless contact-grid">
     <div className="contact-facts">
       <h2>{hotel.name}</h2>
       <p><MapPin aria-hidden="true" size={18} /> {hotel.address}</p>
@@ -365,13 +484,21 @@ export function ContactPage({ locale }) {
       <p><Mail aria-hidden="true" size={18} /> <a href={'mailto:' + hotel.email}>{hotel.email}</a></p>
       <HotelProfileLinks locale={locale} directions />
     </div>
-    <form className="surface-form" onSubmit={sendMail} onChange={() => sent && setSent(false)}>
+    <form className="surface-form" onSubmit={sendMail} onChange={() => draft && setDraft(null)}>
       <h2>{local(['Bize Yazın', 'Send us a message', 'Schreiben Sie uns'], locale)}</h2>
       <label>{local(['Ad soyad', 'Full name', 'Vollständiger Name'], locale)}<input name="name" autoComplete="name" required maxLength="100" /></label>
       <label>{local(['E-posta', 'Email', 'E-Mail'], locale)}<input name="email" type="email" autoComplete="email" required maxLength="150" /></label>
       <label>{local(['Mesaj', 'Message', 'Nachricht'], locale)}<textarea name="message" rows="5" required maxLength="1500" /></label>
       <button className="button" type="submit">{local(['Mesaj Gönder', 'Send Message', 'Nachricht senden'], locale)}</button>
-      {sent && <p className="small" role="status">{local(['Mesajınız alındı. En kısa sürede dönüş yapılacaktır; acil durumlar için WhatsApp veya telefon üzerinden doğrudan ulaşabilirsiniz.', 'Your message has been received. We will reply shortly; for urgent inquiries, reach us directly by phone or WhatsApp.', 'Ihre Nachricht wurde empfangen. Wir melden uns in Kürze; in dringenden Fällen erreichen Sie uns direkt telefonisch oder per WhatsApp.'], locale)}</p>}
+      {draft && (
+        <div role="status">
+          <p className="small">{local(['Mesajınız hazırlandı. Doğrudan iletmek için aşağıdaki kanallardan birini seçebilirsiniz:', 'Your message is ready. Choose a channel below to send it directly:', 'Ihre Nachricht ist bereit. Wählen Sie unten einen Kanal zum direkten Senden:'], locale)}</p>
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+            <a className="text-link small" href={hotel.whatsapp + '?text=' + encodeURIComponent(draft.message + '\n\n' + draft.name + ' (' + draft.email + ')')} target="_blank" rel="noreferrer">WhatsApp</a>
+            <a className="text-link small" href={'mailto:' + hotel.email + '?subject=' + encodeURIComponent('Lale Hotel Kaş — ' + draft.name) + '&body=' + encodeURIComponent(draft.message + '\n\n' + draft.name + '\n' + draft.email)}>{local(['E-posta uygulaması', 'Email app', 'E-Mail-App'], locale)}</a>
+          </div>
+        </div>
+      )}
     </form>
   </section><HotelMap locale={locale} /><GuestReviewsPrompt locale={locale} /></>;
 }

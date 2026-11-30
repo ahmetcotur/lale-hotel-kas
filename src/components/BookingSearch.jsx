@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Users } from 'lucide-react';
 import { local } from '../data/hotel.js';
-import { allowedDate, allowedRange, asDate, dateKey, formatDay, limits, nightsBetween, roomCountFor, shiftDay, todayInKas } from '../lib/booking.js';
+import { allowedDate, allowedRange, asDate, dateKey, demoCalendarDayStatus, formatDay, limits, nightsBetween, roomCountFor, shiftDay, todayInKas } from '../lib/booking.js';
 
 export const bookingLabels = {
   dates: ['Giriş ve çıkış', 'Check-in and check-out', 'An- und Abreise'],
@@ -30,7 +30,7 @@ function shiftMonth(key, amount) {
   return dateKey(date);
 }
 
-export function BookingSearch({ locale, value, onChange, onSearch, loading = false }) {
+export function BookingSearch({ locale, value, onChange, onSearch, loading = false, roomId = null }) {
   const t = text => local(text, locale);
   const [panel, setPanel] = useState('');
   const [error, setError] = useState('');
@@ -122,12 +122,17 @@ export function BookingSearch({ locale, value, onChange, onSearch, loading = fal
         {Array.from({ length: days }, (_, day) => {
           const date = shiftDay(key, day);
           const valid = allowedDate(date, today) && (selectingEnd && date > value.checkin ? allowedRange(value.checkin, date, today) : !limits.blackout.includes(date));
+          const demoStatus = valid ? demoCalendarDayStatus(date, today, roomId) : null;
           const selected = date === value.checkin || date === value.checkout;
           const inRange = date > value.checkin && date < value.checkout;
           const tabStop = monthStart(focusDay) === key ? date === focusDay : date === (key < today ? today : key);
           return <button type="button" key={date} data-date={date} tabIndex={tabStop ? 0 : -1} aria-disabled={!valid} aria-pressed={selected}
             aria-current={date === today ? 'date' : undefined} aria-label={formatDay(date, locale, { dateStyle: 'full' })}
-            className={inRange ? 'in-range' : undefined} onClick={() => valid && choose(date)} onKeyDown={event => calendarKey(event, date)}>{day + 1}</button>;
+            className={[inRange ? 'in-range' : '', demoStatus ? 'cal-status-' + demoStatus : ''].filter(Boolean).join(' ') || undefined}
+            onClick={() => valid && choose(date)} onKeyDown={event => calendarKey(event, date)}>
+            <span className="cal-day-num">{day + 1}</span>
+            {demoStatus && <span className={'cal-demo-dot cal-demo-' + demoStatus} aria-hidden="true" />}
+          </button>;
         })}
       </div>
     </div>;
@@ -162,7 +167,13 @@ export function BookingSearch({ locale, value, onChange, onSearch, loading = fal
             <button type="button" className="icon-button" aria-label={t(['Sonraki ay', 'Next month', 'Nächster Monat'])} disabled={month >= monthStart(shiftDay(today, limits.horizon))} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight aria-hidden="true" /></button>
           </div>
           <div className="calendar-months">{renderMonth(month, 0)}{renderMonth(shiftMonth(month, 1), 1)}</div>
-          <p className="calendar-note">{value.checkout ? nightCountText(nightsBetween(value.checkin, value.checkout), locale) : limits.minNights + '–' + limits.maxNights + ' ' + t(bookingLabels.night)}</p>
+          <div className="calendar-footer-meta">
+            <p className="calendar-note">{value.checkout ? nightCountText(nightsBetween(value.checkin, value.checkout), locale) : limits.minNights + '–' + limits.maxNights + ' ' + t(bookingLabels.night)}</p>
+            <p className="calendar-demo-legend" aria-hidden="true">
+              <span><i className="cal-demo-dot cal-demo-open" />{t(['Müsait (Demo)', 'Available (Demo)', 'Verfügbar (Demo)'])}</span>
+              <span><i className="cal-demo-dot cal-demo-limited" />{t(['Sınırlı (Demo)', 'Limited (Demo)', 'Begrenzt (Demo)'])}</span>
+            </p>
+          </div>
         </div>}
       </div>
       <div className="search-field guests-field">

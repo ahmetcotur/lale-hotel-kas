@@ -173,50 +173,58 @@ try {
   await scrollAuditPage.close();
   console.log('Scroll watermark, zero-trap check, and continuous wheel scroll past #odalarimiz passed.');
 
-  const desktopScene = await browser.newPage({ viewport: cases[0], reducedMotion: 'no-preference' });
-  await desktopScene.goto(base + '/tr/');
-  await desktopScene.locator('[data-day-scene]').waitFor();
-  assert.equal(await desktopScene.locator('.day-stage-visual').isVisible(), true);
-  assert.equal(await desktopScene.locator('.day-step-photo').first().isVisible(), false);
-  assert.equal(await desktopScene.locator('[data-day-step="0"]').getAttribute('data-active'), 'true');
-  await desktopScene.evaluate(() => {
-    const step1 = document.querySelector('[data-day-step="1"]');
-    const r = step1.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top - 220, behavior: 'instant' });
-  });
-  await desktopScene.waitForFunction(() => document.querySelector('[data-day-step="1"]')?.getAttribute('data-active') === 'true');
-  const step1State = await desktopScene.evaluate(() => ({
-    clip1: getComputedStyle(document.querySelector('[data-day-frame="1"]')).clipPath,
-    visualY: document.querySelector('.day-stage-visual').getBoundingClientRect().top,
-    dockedBottom: document.querySelector('.booking-docked')?.getBoundingClientRect().bottom ?? 0,
-  }));
-  assert.doesNotMatch(step1State.clip1, /^inset\(100%/);
-  assert.ok(step1State.visualY >= step1State.dockedBottom - 2, 'sticky stage overlapped docked bar: ' + JSON.stringify(step1State));
-  await desktopScene.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const sceneAxe = await desktopScene.evaluate(async () => {
-    const result = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
-    return result.violations.map(violation => [violation.id, violation.nodes.map(node => node.target)]);
-  });
-  assert.deepEqual(sceneAxe, [], 'day scene axe violations at 1440px');
-  await desktopScene.evaluate(() => {
-    const step2 = document.querySelector('[data-day-step="2"]');
-    const r = step2.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top - 220, behavior: 'instant' });
-  });
-  await desktopScene.waitForFunction(() => document.querySelector('[data-day-step="2"]')?.getAttribute('data-active') === 'true');
-  const clip2Forward = await desktopScene.locator('[data-day-frame="2"]').evaluate(el => getComputedStyle(el).clipPath);
-  assert.doesNotMatch(clip2Forward, /^inset\(100%/);
-  await desktopScene.evaluate(() => {
-    const step0 = document.querySelector('[data-day-step="0"]');
-    const r = step0.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top - 260, behavior: 'instant' });
-  });
-  await desktopScene.waitForFunction(() => document.querySelector('[data-day-step="0"]')?.getAttribute('data-active') === 'true');
-  const clip2Reversed = await desktopScene.locator('[data-day-frame="2"]').evaluate(el => getComputedStyle(el).clipPath);
-  assert.match(clip2Reversed, /^inset\(100% 0% 0%( 0%)?\)$/);
-  await desktopScene.close();
+  for (const sceneCfg of [{ viewport: cases[0], offset: 220, label: 'desktop 1440px' }, { viewport: cases[2], offset: 410, label: 'mobile 390px' }]) {
+    const scenePage = await browser.newPage({ viewport: sceneCfg.viewport, reducedMotion: 'no-preference' });
+    await scenePage.goto(base + '/tr/');
+    await scenePage.locator('[data-day-scene]').waitFor();
+    assert.equal(await scenePage.locator('.day-stage-visual').isVisible(), true, sceneCfg.label);
+    assert.equal(await scenePage.locator('.day-step-photo').first().isVisible(), false, sceneCfg.label);
+    assert.equal(await scenePage.locator('[data-day-step="0"]').getAttribute('data-active'), 'true', sceneCfg.label);
+    await scenePage.evaluate(off => {
+      const step1 = document.querySelector('[data-day-step="1"]');
+      const r = step1.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - off, behavior: 'instant' });
+    }, sceneCfg.offset);
+    await scenePage.waitForFunction(() => document.querySelector('[data-day-step="1"]')?.getAttribute('data-active') === 'true');
+    const step1State = await scenePage.evaluate(() => ({
+      clip1: getComputedStyle(document.querySelector('[data-day-frame="1"]')).clipPath,
+      visualY: document.querySelector('.day-stage-visual').getBoundingClientRect().top,
+      headerBottom: document.querySelector('.site-header').getBoundingClientRect().bottom,
+      dockedTop: document.querySelector('.booking-docked')?.getBoundingClientRect().top ?? 0,
+      dockedBottom: document.querySelector('.booking-docked')?.getBoundingClientRect().bottom ?? 0,
+    }));
+    assert.doesNotMatch(step1State.clip1, /^inset\(100%/);
+    if (sceneCfg.viewport.width > 760) {
+      assert.ok(step1State.visualY >= step1State.dockedBottom - 2, 'sticky stage overlapped docked bar: ' + JSON.stringify(step1State));
+    } else {
+      assert.ok(step1State.visualY >= step1State.headerBottom - 2, 'mobile sticky stage overlapped header: ' + JSON.stringify(step1State));
+    }
+    await scenePage.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const sceneAxe = await scenePage.evaluate(async () => {
+      const result = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
+      return result.violations.map(violation => [violation.id, violation.nodes.map(node => node.target)]);
+    });
+    assert.deepEqual(sceneAxe, [], 'day scene axe violations at ' + sceneCfg.label);
+    await scenePage.evaluate(off => {
+      const step2 = document.querySelector('[data-day-step="2"]');
+      const r = step2.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - off, behavior: 'instant' });
+    }, sceneCfg.offset);
+    await scenePage.waitForFunction(() => document.querySelector('[data-day-step="2"]')?.getAttribute('data-active') === 'true');
+    const clip2Forward = await scenePage.locator('[data-day-frame="2"]').evaluate(el => getComputedStyle(el).clipPath);
+    assert.doesNotMatch(clip2Forward, /^inset\(100%/);
+    await scenePage.evaluate(() => {
+      const step0 = document.querySelector('[data-day-step="0"]');
+      const r = step0.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - 450, behavior: 'instant' });
+    });
+    await scenePage.waitForFunction(() => document.querySelector('[data-day-step="0"]')?.getAttribute('data-active') === 'true');
+    const clip2Reversed = await scenePage.locator('[data-day-frame="2"]').evaluate(el => getComputedStyle(el).clipPath);
+    assert.match(clip2Reversed, /^inset\(100% 0% 0%( 0%)?\)$/);
+    await scenePage.close();
+  }
 
-  for (const cfg of [{ viewport: cases[2], reducedMotion: 'no-preference', label: 'mobile 390px' }, { viewport: cases[0], reducedMotion: 'reduce', label: 'reduced-motion 1440px' }]) {
+  for (const cfg of [{ viewport: cases[3], reducedMotion: 'reduce', label: 'mobile 320px reduced' }, { viewport: cases[0], reducedMotion: 'reduce', label: 'reduced-motion 1440px' }]) {
     const fallbackScene = await browser.newPage({ viewport: cfg.viewport, reducedMotion: cfg.reducedMotion });
     await fallbackScene.goto(base + '/tr/');
     assert.equal(await fallbackScene.locator('.day-stage-visual').isVisible(), false, cfg.label + ' should hide sticky stage');
@@ -227,7 +235,7 @@ try {
     assert.equal(await fallbackScene.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, cfg.label + ' overflow');
     await fallbackScene.close();
   }
-  console.log('Hero first-screen, sticky storyboard (forward/reverse/WCAG), mobile and reduced-motion passed.');
+  console.log('Hero first-screen, sticky storyboard (desktop + mobile 390px + reduced-motion) passed.');
 
   const desktopRooms = await browser.newPage({ viewport: cases[0], reducedMotion: 'no-preference' });
   await desktopRooms.goto(base + '/tr/');
@@ -292,7 +300,54 @@ try {
   await reducedRooms.goto(base + '/tr/');
   assert.equal(await reducedRooms.locator('[data-rooms-runway][data-scroll-active="true"]').count(), 0);
   await reducedRooms.close();
-  console.log('Desktop scroll-driven rooms runway (forward/reverse/WCAG/reduced-motion) passed.');
+
+  const mobileRooms = await browser.newPage({ viewport: cases[2], reducedMotion: 'no-preference' });
+  await mobileRooms.goto(base + '/tr/');
+  await mobileRooms.locator('[data-rooms-runway][data-scroll-active="true"]').waitFor();
+  const mobileRunway = await mobileRooms.evaluate(() => {
+    const el = document.querySelector('[data-rooms-runway]');
+    const sticky = el.querySelector('.home-rooms-sticky');
+    const stickyTop = parseFloat(getComputedStyle(sticky).top) || 68;
+    const startY = window.scrollY + el.getBoundingClientRect().top - stickyTop;
+    const travel = Math.max(0, el.offsetHeight - sticky.offsetHeight);
+    return { startY, travel };
+  });
+  assert.ok(mobileRunway.travel > 300, 'mobile rooms runway travel too small: ' + mobileRunway.travel);
+  await mobileRooms.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), mobileRunway.startY + mobileRunway.travel * 0.55);
+  await mobileRooms.waitForFunction(() => {
+    const counter = document.querySelector('[data-rooms-counter]')?.textContent;
+    const tr = getComputedStyle(document.querySelector('[data-rooms-track]')).transform;
+    const tx = tr && tr !== 'none' ? new DOMMatrix(tr).m41 : 0;
+    return counter && !counter.startsWith('01') && tx < -300;
+  });
+  const mobileMid = await mobileRooms.evaluate(() => {
+    const card = document.querySelector('[data-rooms-track] [data-room-card]').getBoundingClientRect();
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    const docked = document.querySelector('.booking-docked')?.getBoundingClientRect();
+    return {
+      headerBottom: header.bottom,
+      cardTop: card.top,
+      cardBottom: card.bottom,
+      dockedTop: docked?.top ?? window.innerHeight,
+    };
+  });
+  assert.ok(mobileMid.cardTop >= mobileMid.headerBottom - 2, 'mobile room card overlapped header: ' + JSON.stringify(mobileMid));
+  assert.ok(mobileMid.cardBottom <= mobileMid.dockedTop + 2, 'mobile room card overlapped docked bar: ' + JSON.stringify(mobileMid));
+  await mobileRooms.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const mobileRoomsAxe = await mobileRooms.evaluate(async () => {
+    const result = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
+    return result.violations.map(violation => [violation.id, violation.nodes.map(node => node.target)]);
+  });
+  assert.deepEqual(mobileRoomsAxe, [], 'mobile rooms runway axe violations');
+  await mobileRooms.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), mobileRunway.startY + mobileRunway.travel);
+  await mobileRooms.waitForFunction(() => document.querySelector('[data-rooms-counter]')?.textContent === '09 / 09');
+  const mobileLastCard = await mobileRooms.evaluate(() => {
+    const last = document.querySelector('[data-rooms-track] [data-room-card]:last-child').getBoundingClientRect();
+    return { left: last.left, right: last.right, vw: window.innerWidth };
+  });
+  assert.ok(mobileLastCard.left >= 0 && mobileLastCard.right <= mobileLastCard.vw + 1, 'mobile 9th card offscreen: ' + JSON.stringify(mobileLastCard));
+  await mobileRooms.close();
+  console.log('Desktop & Mobile 390px scroll-driven rooms runway passed.');
 
   for (const viewport of [cases[0], cases[2], cases[3]]) {
     const sticky = await browser.newPage({ viewport });
@@ -479,15 +534,15 @@ try {
   assert.deepEqual(lowerAxe, [], 'lower-page scroll sections axe violations');
   await compactDesktopRooms.close();
 
-  const carousel = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const carousel = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await carousel.goto(base + '/tr/');
   const rail = carousel.locator('.room-rail');
   assert.equal(await rail.locator('.room-card').count(), 9);
   assert.equal(await carousel.locator('.breakfast-photos img').count(), 3);
   await rail.scrollIntoViewIfNeeded();
-  await carousel.waitForFunction(() => document.querySelector('.room-rail').scrollLeft > 0, null, { timeout: 8500 });
   assert.equal(await carousel.getByRole('button', { name: /Kaydırmayı (başlat|durdur)/ }).count(), 0);
   await carousel.getByRole('button', { name: 'Sonraki oda' }).click();
+  await carousel.waitForFunction(() => document.querySelector('.room-rail').scrollLeft > 0);
   await carousel.close();
 
   const noJs = await browser.newPage({ javaScriptEnabled: false });

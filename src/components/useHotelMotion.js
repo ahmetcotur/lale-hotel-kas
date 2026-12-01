@@ -11,10 +11,12 @@ export function useHotelMotion(root, page) {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (canceled || motionPreference.matches || media) return;
       gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
       media = gsap.matchMedia();
       media.add('(prefers-reduced-motion: no-preference)', context => {
         const element = root.current;
         if (!element) return;
+        const cleanups = [];
 
         const progress = element.querySelector('.reading-progress');
         if (progress) {
@@ -30,16 +32,16 @@ export function useHotelMotion(root, page) {
           const heroImage = hero?.querySelector('.hero-image img');
           const heroCopy = hero?.querySelector('.hero-copy');
           if (heroImage) {
-            gsap.fromTo(heroImage, { scale: 1.05, yPercent: 0 }, {
-              scale: 1.18,
-              yPercent: 6,
+            gsap.fromTo(heroImage, { scale: 1.04, yPercent: 0 }, {
+              scale: 1.2,
+              yPercent: 7,
               ease: 'none',
               scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
             });
           }
           if (heroCopy) {
             gsap.to(heroCopy, {
-              y: -26,
+              y: -30,
               ease: 'none',
               scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
             });
@@ -48,141 +50,164 @@ export function useHotelMotion(root, page) {
           const watermark = element.querySelector('[data-scroll-watermark]');
           const watermarkTrack = watermark?.querySelector('[data-watermark-track]');
           if (watermark && watermarkTrack) {
-            gsap.fromTo(watermarkTrack, { xPercent: -4 }, {
-              xPercent: -24,
+            gsap.fromTo(watermarkTrack, { xPercent: -2 }, {
+              xPercent: () => (window.innerWidth < 900 ? -34 : -24),
               ease: 'none',
-              scrollTrigger: { trigger: watermark, start: 'top bottom', end: 'bottom top', scrub: true },
+              scrollTrigger: { trigger: watermark, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
             });
           }
 
-          media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
-            const cleanups = [];
-
-            const scene = element.querySelector('[data-day-scene]');
-            if (scene) {
-              const daySteps = scene.querySelector('.day-steps');
-              const frame1 = scene.querySelector('[data-day-frame="1"]');
-              const frame2 = scene.querySelector('[data-day-frame="2"]');
-              const bar = scene.querySelector('[data-day-bar]');
-              const steps = [...scene.querySelectorAll('[data-day-step]')];
-              if (daySteps && frame1 && frame2) {
-                const tl = gsap.timeline({
-                  scrollTrigger: {
-                    trigger: daySteps,
-                    start: 'top 40%',
-                    end: 'bottom 72%',
-                    scrub: true,
-                    invalidateOnRefresh: true,
-                    onUpdate(self) {
-                      const p = self.progress;
-                      bar?.style.setProperty('transform', 'scaleX(' + (0.15 + p * 0.85).toFixed(3) + ')');
-                      const idx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-                      steps.forEach((stepEl, i) => {
-                        if (i === idx) stepEl.setAttribute('data-active', 'true');
-                        else stepEl.removeAttribute('data-active');
-                      });
-                    },
-                  },
-                });
-                tl.fromTo(frame1, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'none' }, 0);
-                const img1 = frame1.querySelector('img');
-                if (img1) tl.fromTo(img1, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'none' }, 0);
-                tl.fromTo(frame2, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'none' }, 0.45);
-                const img2 = frame2.querySelector('img');
-                if (img2) tl.fromTo(img2, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'none' }, 0.45);
-              }
-            }
-
-            const runway = element.querySelector('[data-rooms-runway]');
-            const rail = runway?.querySelector('.room-rail');
-            const track = runway?.querySelector('[data-rooms-track]');
-            const bar = runway?.querySelector('[data-rooms-bar]');
-            const counter = runway?.querySelector('[data-rooms-counter]');
-            if (runway && rail && track) {
-              runway.dataset.scrollActive = 'true';
-              const cards = [...track.querySelectorAll('[data-room-card]')];
-              const totalLabel = String(cards.length).padStart(2, '0');
-              const lastCard = cards[cards.length - 1];
-              let lastTravel = -1;
-              let lastActive = 1;
-              const measureRooms = () => {
-                const contentWidth = lastCard ? lastCard.offsetLeft + lastCard.offsetWidth : 0;
-                const distance = Math.max(0, contentWidth - rail.clientWidth);
-                const travel = Math.round(distance * 0.92);
-                if (travel !== lastTravel) {
-                  lastTravel = travel;
-                  runway.style.setProperty('--rooms-travel', travel + 'px');
-                }
-                return distance;
-              };
-              measureRooms();
-              ScrollTrigger.addEventListener('refreshInit', measureRooms);
-
-              const roomsTween = gsap.to(track, {
-                x: () => -measureRooms(),
-                ease: 'none',
+          const scene = element.querySelector('[data-day-scene]');
+          if (scene) {
+            const daySteps = scene.querySelector('.day-steps');
+            const frame1 = scene.querySelector('[data-day-frame="1"]');
+            const frame2 = scene.querySelector('[data-day-frame="2"]');
+            const bar = scene.querySelector('[data-day-bar]');
+            const steps = [...scene.querySelectorAll('[data-day-step]')];
+            if (daySteps && frame1 && frame2) {
+              const tl = gsap.timeline({
                 scrollTrigger: {
-                  trigger: runway,
-                  start: 'top 146px',
-                  end: 'bottom bottom',
+                  trigger: daySteps,
+                  start: () => (window.innerWidth < 900 ? 'top 62%' : 'top 40%'),
+                  end: () => (window.innerWidth < 900 ? 'bottom 78%' : 'bottom 72%'),
                   scrub: true,
                   invalidateOnRefresh: true,
                   onUpdate(self) {
                     const p = self.progress;
-                    bar?.style.setProperty('transform', 'scaleX(' + (0.11 + p * 0.89).toFixed(3) + ')');
-                    if (counter) {
-                      const active = Math.min(cards.length, Math.max(1, Math.round(p * (cards.length - 1)) + 1));
-                      if (active !== lastActive) {
-                        lastActive = active;
-                        counter.textContent = String(active).padStart(2, '0') + ' / ' + totalLabel;
-                      }
-                    }
+                    bar?.style.setProperty('transform', 'scaleX(' + (0.15 + p * 0.85).toFixed(3) + ')');
+                    const idx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+                    steps.forEach((stepEl, i) => {
+                      if (i === idx) stepEl.setAttribute('data-active', 'true');
+                      else stepEl.removeAttribute('data-active');
+                    });
                   },
                 },
               });
-
-              const syncKeyboardFocus = event => {
-                if (!event.target?.matches?.(':focus-visible')) return;
-                const focusedCard = event.target.closest('[data-room-card]');
-                const idx = cards.indexOf(focusedCard);
-                const st = roomsTween.scrollTrigger;
-                if (idx < 0 || !st || cards.length <= 1) return;
-                const targetProgress = idx / (cards.length - 1);
-                const y = st.start + (st.end - st.start) * targetProgress;
-                window.scrollTo({ top: y, behavior: 'instant' });
-              };
-              track.addEventListener('focusin', syncKeyboardFocus);
-
-              cleanups.push(() => {
-                ScrollTrigger.removeEventListener('refreshInit', measureRooms);
-                track.removeEventListener('focusin', syncKeyboardFocus);
-                delete runway.dataset.scrollActive;
-                runway.style.removeProperty('--rooms-travel');
-              });
+              tl.fromTo(frame1, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'none' }, 0);
+              const img1 = frame1.querySelector('img');
+              if (img1) tl.fromTo(img1, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'none' }, 0);
+              tl.fromTo(frame2, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'none' }, 0.45);
+              const img2 = frame2.querySelector('img');
+              if (img2) tl.fromTo(img2, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'none' }, 0.45);
             }
+          }
 
-            const breakfastTriptych = element.querySelector('.breakfast-photos');
-            if (breakfastTriptych) {
-              breakfastTriptych.querySelectorAll('picture img').forEach((img, index) => {
-                const startY = index % 2 === 0 ? -4 : 4;
-                gsap.fromTo(img, { scale: 1.09, yPercent: startY }, {
-                  scale: 1.09,
-                  yPercent: -startY,
-                  ease: 'none',
-                  scrollTrigger: { trigger: '.home-breakfast', start: 'top bottom', end: 'bottom top', scrub: true },
-                });
-              });
-            }
+          const runway = element.querySelector('[data-rooms-runway]');
+          const sticky = runway?.querySelector('.home-rooms-sticky');
+          const rail = runway?.querySelector('.room-rail');
+          const track = runway?.querySelector('[data-rooms-track]');
+          const bar = runway?.querySelector('[data-rooms-bar]');
+          const counter = runway?.querySelector('[data-rooms-counter]');
+          if (runway && rail && track) {
+            runway.dataset.scrollActive = 'true';
+            const cards = [...track.querySelectorAll('[data-room-card]')];
+            const totalLabel = String(cards.length).padStart(2, '0');
+            const lastCard = cards[cards.length - 1];
+            let lastTravel = -1;
+            let lastActive = 1;
+            const getStickyTop = () => Math.round(parseFloat(sticky ? getComputedStyle(sticky).top : '') || 72);
+            const measureRooms = () => {
+              const contentWidth = lastCard ? lastCard.offsetLeft + lastCard.offsetWidth : 0;
+              const distance = Math.max(0, contentWidth - rail.clientWidth);
+              const ratio = window.innerWidth < 900 ? 0.68 : 0.92;
+              const travel = Math.round(distance * ratio);
+              if (travel !== lastTravel) {
+                lastTravel = travel;
+                runway.style.setProperty('--rooms-travel', travel + 'px');
+              }
+              return distance;
+            };
+            measureRooms();
+            ScrollTrigger.addEventListener('refreshInit', measureRooms);
 
-            const seascape = element.querySelector('.story-seascape');
-            if (seascape) {
-              gsap.fromTo(seascape, { clipPath: 'inset(0% 4% 0% 4% round 36px)' }, {
-                clipPath: 'inset(0% 0% 0% 0% round 0px)',
+            const roomsTween = gsap.to(track, {
+              x: () => -measureRooms(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: runway,
+                start: () => 'top ' + getStickyTop() + 'px',
+                end: 'bottom bottom',
+                scrub: true,
+                invalidateOnRefresh: true,
+                onUpdate(self) {
+                  const p = self.progress;
+                  bar?.style.setProperty('transform', 'scaleX(' + (0.11 + p * 0.89).toFixed(3) + ')');
+                  if (counter) {
+                    const active = Math.min(cards.length, Math.max(1, Math.round(p * (cards.length - 1)) + 1));
+                    if (active !== lastActive) {
+                      lastActive = active;
+                      counter.textContent = String(active).padStart(2, '0') + ' / ' + totalLabel;
+                    }
+                  }
+                },
+              },
+            });
+
+            const syncKeyboardFocus = event => {
+              if (!event.target?.matches?.(':focus-visible')) return;
+              const focusedCard = event.target.closest('[data-room-card]');
+              const idx = cards.indexOf(focusedCard);
+              const st = roomsTween.scrollTrigger;
+              if (idx < 0 || !st || cards.length <= 1) return;
+              const targetProgress = idx / (cards.length - 1);
+              const y = st.start + (st.end - st.start) * targetProgress;
+              window.scrollTo({ top: y, behavior: 'instant' });
+            };
+            track.addEventListener('focusin', syncKeyboardFocus);
+
+            cleanups.push(() => {
+              ScrollTrigger.removeEventListener('refreshInit', measureRooms);
+              track.removeEventListener('focusin', syncKeyboardFocus);
+              delete runway.dataset.scrollActive;
+              runway.style.removeProperty('--rooms-travel');
+            });
+          }
+
+          const breakfastTriptych = element.querySelector('.breakfast-photos');
+          if (breakfastTriptych) {
+            gsap.fromTo(breakfastTriptych, { clipPath: 'inset(10% 0% 0% 0%)' }, {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              ease: 'none',
+              scrollTrigger: { trigger: breakfastTriptych, start: 'top 92%', end: 'top 50%', scrub: true },
+            });
+            breakfastTriptych.querySelectorAll('picture img').forEach((img, index) => {
+              const startY = index % 2 === 0 ? -5 : 5;
+              gsap.fromTo(img, { scale: 1.1, yPercent: startY }, {
+                scale: 1.1,
+                yPercent: -startY,
                 ease: 'none',
-                scrollTrigger: { trigger: seascape, start: 'top 88%', end: 'top 28%', scrub: true },
+                scrollTrigger: { trigger: '.home-breakfast', start: 'top bottom', end: 'bottom top', scrub: true },
               });
-            }
+            });
+          }
 
+          const seascape = element.querySelector('.story-seascape');
+          const seascapeImg = seascape?.querySelector('img');
+          const seascapeWrap = seascape?.querySelector(':scope > .wrap');
+          if (seascape) {
+            gsap.fromTo(seascape, { clipPath: 'inset(0% 4% 0% 4% round 28px)' }, {
+              clipPath: 'inset(0% 0% 0% 0% round 0px)',
+              ease: 'none',
+              scrollTrigger: { trigger: seascape, start: 'top 88%', end: 'top 28%', scrub: true },
+            });
+          }
+          if (seascape && seascapeImg) {
+            gsap.fromTo(seascapeImg, { scale: 1.2, yPercent: -6 }, {
+              scale: 1.05,
+              yPercent: 6,
+              ease: 'none',
+              scrollTrigger: { trigger: seascape, start: 'top bottom', end: 'bottom top', scrub: true },
+            });
+          }
+          if (seascape && seascapeWrap) {
+            gsap.fromTo(seascapeWrap, { y: 26 }, {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: seascape, start: 'top 85%', end: 'top 40%', scrub: true },
+            });
+          }
+
+          media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
             const spaceSpeeds = [
               [30, -28],
               [62, -54],
@@ -204,10 +229,28 @@ export function useHotelMotion(root, page) {
                 });
               }
             });
+          });
 
-            return () => {
-              cleanups.forEach(fn => fn());
-            };
+          media.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', () => {
+            element.querySelectorAll('.home-hotel-photos .photo-figure').forEach(photo => {
+              const frame = photo.querySelector('.editorial-photo');
+              const inner = photo.querySelector('img');
+              if (frame) {
+                gsap.fromTo(frame, { clipPath: 'inset(10% 0% 0% 0%)' }, {
+                  clipPath: 'inset(0% 0% 0% 0%)',
+                  ease: 'none',
+                  scrollTrigger: { trigger: frame, start: 'top 92%', end: 'top 52%', scrub: true },
+                });
+              }
+              if (inner) {
+                gsap.fromTo(inner, { scale: 1.14, yPercent: -4 }, {
+                  scale: 1.02,
+                  yPercent: 4,
+                  ease: 'none',
+                  scrollTrigger: { trigger: photo, start: 'top bottom', end: 'bottom top', scrub: true },
+                });
+              }
+            });
           });
 
           const storyPhoto = element.querySelector('.home-story .editorial-photo');
@@ -235,34 +278,6 @@ export function useHotelMotion(root, page) {
               stagger: 0.06,
               ease: 'none',
               scrollTrigger: { trigger: '.home-nearby', start: 'top 92%', end: 'top 58%', scrub: true },
-            });
-          }
-
-          const breakfastPhotos = element.querySelector('.breakfast-photos');
-          if (breakfastPhotos) {
-            gsap.fromTo(breakfastPhotos, { clipPath: 'inset(10% 0% 0% 0%)' }, {
-              clipPath: 'inset(0% 0% 0% 0%)',
-              ease: 'none',
-              scrollTrigger: { trigger: breakfastPhotos, start: 'top 90%', end: 'top 50%', scrub: true },
-            });
-          }
-
-          const seascape = element.querySelector('.story-seascape');
-          const seascapeImg = seascape?.querySelector('img');
-          const seascapeWrap = seascape?.querySelector(':scope > .wrap');
-          if (seascape && seascapeImg) {
-            gsap.fromTo(seascapeImg, { scale: 1.2, yPercent: -6 }, {
-              scale: 1.05,
-              yPercent: 6,
-              ease: 'none',
-              scrollTrigger: { trigger: seascape, start: 'top bottom', end: 'bottom top', scrub: true },
-            });
-          }
-          if (seascape && seascapeWrap) {
-            gsap.fromTo(seascapeWrap, { y: 26 }, {
-              y: 0,
-              ease: 'none',
-              scrollTrigger: { trigger: seascape, start: 'top 85%', end: 'top 40%', scrub: true },
             });
           }
 
@@ -315,16 +330,6 @@ export function useHotelMotion(root, page) {
               y: 0,
               ease: 'none',
               scrollTrigger: { trigger: heading, start: 'top 90%', end: 'top 56%', scrub: true },
-            });
-          });
-
-          element.querySelectorAll('.day-step-photo .editorial-photo').forEach(photo => {
-            gsap.fromTo(photo, { clipPath: 'inset(12% 0% 0% 0%)' }, {
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 0.75,
-              ease: 'power2.out',
-              clearProps: 'clipPath',
-              scrollTrigger: { trigger: photo, start: 'top 90%', once: true },
             });
           });
         }
@@ -394,6 +399,7 @@ export function useHotelMotion(root, page) {
           active = false;
           observer?.disconnect();
           cancelAnimationFrame(refreshFrame);
+          cleanups.forEach(fn => fn());
         };
       }, root);
     }

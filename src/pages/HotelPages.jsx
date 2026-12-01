@@ -82,9 +82,11 @@ function FeaturedRooms({ locale }) {
 
   function move(amount, auto = false) {
     if (runway.current?.dataset.scrollActive === 'true') {
-      const stickyTop = 146;
+      const stickyEl = runway.current.querySelector('.home-rooms-sticky');
+      const stickyTop = Math.round(parseFloat(stickyEl ? getComputedStyle(stickyEl).top : '') || 72);
+      const stageH = stickyEl?.offsetHeight || (window.innerHeight - stickyTop);
       const startY = window.scrollY + runway.current.getBoundingClientRect().top - stickyTop;
-      const travel = Math.max(0, runway.current.offsetHeight - (window.innerHeight - stickyTop));
+      const travel = Math.max(0, runway.current.offsetHeight - stageH);
       const stepY = travel / Math.max(1, featured.length - 1);
       const targetY = Math.max(startY, Math.min(window.scrollY + stepY * amount, startY + travel));
       window.scrollTo({ top: targetY, behavior: reducedMotion ? 'instant' : 'smooth' });
@@ -103,12 +105,11 @@ function FeaturedRooms({ locale }) {
   }
 
   useEffect(() => {
-    if (reducedMotion || interacting || focused) return;
-    if (window.matchMedia('(min-width: 900px)').matches) return;
+    if (reducedMotion || interacting || focused || runway.current?.dataset.scrollActive === 'true') return;
     const observer = new IntersectionObserver(([entry]) => {
       clearInterval(timer);
       if (entry.isIntersecting) timer = setInterval(() => {
-        if (!document.hidden) move(direction.current, true);
+        if (!document.hidden && runway.current?.dataset.scrollActive !== 'true') move(direction.current, true);
       }, 5600);
     }, { threshold: .25 });
     let timer;

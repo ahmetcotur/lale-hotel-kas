@@ -252,8 +252,8 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
           </div>
         </div>
       </section>
-      <HomeBookingSearch locale={locale} stay={stay} setStay={setStay} onSearch={onSearch} />
       <div className="garden-transition" aria-hidden="true" />
+      <HomeBookingSearch locale={locale} stay={stay} setStay={setStay} onSearch={onSearch} />
       <DayInKasScene locale={locale} />
       <div className="scroll-watermark" data-scroll-watermark aria-hidden="true">
         <div className="scroll-watermark-track" data-watermark-track>

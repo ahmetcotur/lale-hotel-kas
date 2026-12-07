@@ -1,0 +1,56 @@
+/* Lale's garden palette. Decoration only: no layout, motion or booking overrides. */
+:root {
+  --sage-paper: #f2f4ea;
+  --sage-light: #e6ecdc;
+  --sage-wash: #d8e2cd;
+  --sage-leaf: #c9d6bd;
+  --sage-line: #c9d2bf;
+  --sage-ink: #354635;
+}
+
+body { background: var(--sage-paper); }
+.home-editorial, .day-stage-visual { background-color: var(--sage-paper); }
+.site-header {
+  background: var(--sage-light);
+  border-bottom-color: var(--sage-line);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .site-header {
+    background: linear-gradient(105deg, rgb(239 244 231 / .96), rgb(218 230 208 / .91));
+  }
+}
+@media (min-width: 761px) {
+  #root:has(.booking-docked) .site-header { background: var(--sage-light); }
+}
+.home-editorial .home-search { border-block-color: var(--sage-line); }
+.home-editorial .booking-docked { background-color: var(--sage-light); }
+.home-editorial .home-rooms {
+  background: linear-gradient(115deg, var(--sage-light), var(--sage-wash));
+}
+.home-editorial .home-guide {
+  background-color: var(--sage-wash);
+  background-image: linear-gradient(110deg, var(--sage-light), transparent 72%);
+}
+.home-editorial .home-hotel {
+  background: url('./art/bougainvillea.svg') no-repeat right top / clamp(225px, 27vw, 405px) auto;
+}
+.site-footer {
+  background-color: var(--sage-wash);
+  background-image: url('./art/lale-imprint.svg'), linear-gradient(115deg, var(--sage-light) 22%, var(--sage-leaf));
+  background-repeat: repeat, no-repeat;
+  border-top-color: var(--sage-line);
+}
+.footer-bottom { border-top-color: var(--sage-line); }
+.home-editorial .home-nearby, .home-editorial .location-strip { border-top-color: var(--sage-line); }
+.home-editorial .home-nearby .nearby-distance { color: var(--sage-ink); }
+
+@media (max-width: 760px) {
+  .home-editorial .home-hotel {
+    background-size: clamp(132px, 36vw, 220px) auto;
+    background-position: right top;
+  }
+}
+@media (forced-colors: active) {
+  .site-footer, .home-editorial .home-hotel, .home-editorial .home-guide,
+  .home-editorial .home-rooms { background-image: none; }
+}

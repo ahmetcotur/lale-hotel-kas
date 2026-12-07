@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0C-12-6-16-17 0-33C13-20 13-6 0 0Z" fill="currentColor"/>
+      <path d="M0-2Q-2-13 0-27" fill="none" stroke="#455b46" stroke-width=".55" opacity=".75"/>
+    </g>
+    <g id="bracts">
+      <path fill="#b94373" d="M0 1C-11 4-24-3-22-15C-11-18-2-13 0 1Z"/>
+      <path fill="#d77f9b" d="M0 1C-8-9-3-22 11-25C18-14 10-4 0 1Z"/>
+      <path fill="#c85d84" d="M0 1C10-9 21-7 27 4C23 15 6 15 0 1Z"/>
+      <path fill="none" stroke="#8c3157" opacity=".6" stroke-width=".55" d="M0 1l-16-12M0 1 9-19M0 1l21 3"/>
+      <path fill="#fff3d6" d="M-3 0a1.8 1.8 0 1 1 3 1.6 1.8 1.8 0 0 1 2-2.2 1.6 1.6 0 1 1-2 2.2A1.8 1.8 0 0 1-3 0Z"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#708263" stroke-linecap="round">
+    <path stroke-width="2" d="M435-18C383 13 341 41 282 59C223 76 159 70 100 106C75 122 63 140 54 162"/>
+    <path stroke-width="1.4" d="M364 28C352 50 350 79 356 107C363 146 350 173 321 209M307 51C285 49 253 34 212 26C180 20 150 26 119 36M270 63C251 85 240 107 237 143C234 168 222 185 200 195M179 77C165 87 155 113 150 133M393 10C381 49 401 75 409 97"/>
+  </g>
+  <g color="#899971">
+    <use href="#leaf" transform="translate(294 55) rotate(-51) scale(1.1)"/><use href="#leaf" transform="translate(271 64) rotate(105)"/>
+    <use href="#leaf" transform="translate(214 27) rotate(-61) scale(.78)"/><use href="#leaf" transform="translate(160 29) rotate(-36) scale(.63)"/>
+    <use href="#leaf" transform="translate(151 134) rotate(121) scale(.78)"/><use href="#leaf" transform="translate(109 103) rotate(-70) scale(.76)"/>
+    <use href="#leaf" transform="translate(237 149) rotate(85)"/><use href="#leaf" transform="translate(352 81) rotate(-80) scale(.97)"/>
+    <use href="#leaf" transform="translate(351 167) rotate(100) scale(.92)"/><use href="#leaf" transform="translate(403 80) rotate(58) scale(.85)"/>
+  </g>
+  <g color="#a9ac7f">
+    <use href="#leaf" transform="translate(339 43) rotate(72)"/><use href="#leaf" transform="translate(182 77) rotate(69)"/>
+    <use href="#leaf" transform="translate(83 119) rotate(112) scale(.75)"/><use href="#leaf" transform="translate(223 178) rotate(-79) scale(.68)"/>
+    <use href="#leaf" transform="translate(352 126) rotate(-70) scale(1.1)"/><use href="#leaf" transform="translate(321 208) rotate(130) scale(.66)"/>
+  </g>
+  <use href="#bracts" transform="translate(391 29) rotate(14) scale(1.1)"/>
+  <use href="#bracts" transform="translate(331 50) rotate(-25)"/>
+  <use href="#bracts" transform="translate(268 41) rotate(-42) scale(.91)"/>
+  <use href="#bracts" transform="translate(191 31) rotate(18) scale(.65)"/>
+  <use href="#bracts" transform="translate(163 95) rotate(-39) scale(.86)"/>
+  <use href="#bracts" transform="translate(74 136) rotate(-55) scale(.72)"/>
+  <use href="#bracts" transform="translate(248 116) rotate(56) scale(.95)"/>
+  <use href="#bracts" transform="translate(205 191) rotate(-36) scale(.65)"/>
+  <use href="#bracts" transform="translate(355 115) rotate(18) scale(1.12)"/>
+  <use href="#bracts" transform="translate(362 153) rotate(58) scale(.86)"/>
+  <use href="#bracts" transform="translate(333 191) rotate(-8) scale(.77)"/>
+  <use href="#bracts" transform="translate(408 87) rotate(26) scale(.89)"/>
+</svg>

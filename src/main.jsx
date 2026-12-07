@@ -4,6 +4,7 @@ import { App } from './App.jsx';
 import './index.css';
 import './home-editorial.css';
 import './design-system.css';
+import './sage-theme.css';
 
 const root = document.getElementById('root');
 const app = <App pathname={window.location.pathname} />;

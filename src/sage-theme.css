@@ -70,3 +70,33 @@ body { background: var(--sage-paper); }
   .site-footer, .home-editorial .home-hotel, .home-editorial .home-guide,
   .home-editorial .home-rooms { background-image: none; }
 }
+
+/* Repeat the garden motif between chapters, inside existing section padding. */
+.home-editorial :is(.home-breakfast, .home-guide) { position: relative; }
+.home-editorial .home-breakfast::before,
+.home-editorial .home-guide::after {
+  content: '';
+  position: absolute;
+  width: clamp(112px, 14vw, 200px);
+  aspect-ratio: 7 / 4;
+  background: url('./art/bougainvillea.svg') no-repeat center / contain;
+  pointer-events: none;
+}
+.home-editorial .home-breakfast::before {
+  inset: 5px auto auto 0;
+  transform: scaleX(-1);
+  opacity: .82;
+}
+.home-editorial .home-guide::after {
+  inset: auto max(0px, calc((100% - 1440px) / 2)) 0 auto;
+  transform: scaleY(-1);
+  opacity: .65;
+}
+@media (max-width: 760px) {
+  .home-editorial .home-breakfast::before,
+  .home-editorial .home-guide::after { width: clamp(88px, 27vw, 125px); }
+}
+@media (forced-colors: active) {
+  .home-editorial .home-breakfast::before,
+  .home-editorial .home-guide::after { content: none; }
+}

@@ -11,6 +11,7 @@
 
 body { background: var(--sage-paper); }
 .home-editorial, .day-stage-visual { background-color: var(--sage-paper); }
+.home-editorial { overflow-x: clip; }
 .site-header {
   background: var(--sage-light);
   border-bottom-color: var(--sage-line);
@@ -58,68 +59,64 @@ body { background: var(--sage-paper); }
 .inner-room .journey-next .eyebrow { color: var(--brand-primary-hover); }
 
 
-/* Photographic branches outside the reading and booking areas.
-   They share one image; variants use different scales, corners and crops. */
+/* Full-bleed garden corners. The editorial grid and live controls stay in front. */
 .home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces, .home-guide) {
   position: relative;
+  isolation: isolate;
+  /* The decorated sections sit inside the same centred 1500 px .wrap. */
+  --garden-edge: min(0px, calc((1500px - 100vw) / 2));
 }
 .home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces)::before,
 .home-editorial .home-guide::after {
   content: '';
   position: absolute;
-  width: var(--garden-width);
-  height: var(--garden-height);
-  background-image: var(--garden-art);
-  background-position: top right;
-  background-repeat: no-repeat;
-  background-size: contain;
+  z-index: -1;
+  inline-size: var(--garden-width);
+  aspect-ratio: 3 / 2;
+  background: var(--garden-art) right top / 100% 100% no-repeat;
   pointer-events: none;
 }
 .home-editorial .day-scene::before {
-  --garden-width: clamp(180px, 29vw, 410px);
-  --garden-height: clamp(72px, 16vw, 235px);
-  inset: 0 0 auto auto;
-  opacity: .9;
+  --garden-width: clamp(260px, 39vw, 555px);
+  inset: 0 var(--garden-edge) auto auto;
+  opacity: .95;
 }
-.home-editorial .home-hotel { isolation: isolate; }
 .home-editorial .home-hotel::before {
-  z-index: -1;
-  --garden-width: clamp(210px, 39vw, 560px);
-  --garden-height: clamp(82px, 20vw, 285px);
-  inset: 0 0 auto auto;
-  opacity: .9;
+  --garden-width: clamp(300px, 45vw, 680px);
+  inset: -26px var(--garden-edge) auto auto;
+  opacity: .92;
 }
 .home-editorial .home-breakfast::before {
-  --garden-width: clamp(175px, 23vw, 330px);
-  --garden-height: clamp(70px, 12vw, 136px);
-  inset: 0 auto auto 0;
+  --garden-width: clamp(260px, 34vw, 530px);
+  inset: -52px auto auto var(--garden-edge);
   transform: scaleX(-1);
-  opacity: .91;
-}
-.home-editorial .home-spaces::before {
-  --garden-width: clamp(200px, 30vw, 420px);
-  --garden-height: clamp(75px, 16vw, 200px);
-  inset: 0 0 auto auto;
   opacity: .94;
 }
+.home-editorial .home-spaces::before {
+  --garden-width: clamp(250px, 42vw, 595px);
+  inset: -18px var(--garden-edge) auto auto;
+  opacity: .95;
+}
+.home-editorial .home-guide { padding-bottom: clamp(140px, 20vw, 290px); }
 .home-editorial .home-guide::after {
-  --garden-width: clamp(185px, 25vw, 360px);
-  --garden-height: clamp(64px, 10vw, 122px);
-  inset: auto max(0px, calc((100% - 1440px) / 2)) 0 auto;
-  transform: scaleY(-1);
-  opacity: .9;
+  --garden-width: clamp(225px, 31vw, 470px);
+  inset: auto auto 0 0;
+  transform: scale(-1);
+  opacity: .91;
 }
 @media (min-width: 761px) and (max-width: 1040px) {
-  .home-editorial .day-scene::before { --garden-height: 76px; }
+  .home-editorial .day-scene::before { --garden-width: 35vw; }
 }
 @media (max-width: 760px) {
   .home-editorial { --garden-art: url('./art/bougainvillea-mobile.webp'); }
+  .home-editorial .day-scene { padding-top: clamp(114px, 25vw, 150px); }
+  .home-editorial .home-breakfast { padding-top: clamp(126px, 28vw, 158px); }
+  .home-editorial .home-guide { padding-bottom: clamp(118px, 25vw, 160px); }
   .home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces)::before,
-  .home-editorial .home-guide::after {
-    --garden-width: clamp(145px, 45vw, 235px);
-    --garden-height: clamp(60px, 17vw, 74px);
-  }
-  .home-editorial .home-guide::after { --garden-height: 58px; }
+  .home-editorial .home-guide::after { --garden-width: clamp(190px, 57vw, 300px); }
+  .home-editorial .home-hotel::before { inset-block-start: -42px; }
+  .home-editorial .home-breakfast::before { inset-block-start: -22px; }
+  .home-editorial .home-spaces::before { inset-block-start: -48px; }
 }
 @media (forced-colors: active) {
   .site-footer, .home-editorial .home-guide, .home-editorial .home-rooms {

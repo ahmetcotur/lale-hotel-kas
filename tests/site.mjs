@@ -183,7 +183,14 @@ try {
   for (const sceneCfg of [{ viewport: cases[0], offset: 220, label: 'desktop 1440px' }, { viewport: cases[2], offset: 410, label: 'mobile 390px' }]) {
     const scenePage = await browser.newPage({ viewport: sceneCfg.viewport, reducedMotion: 'no-preference' });
     await scenePage.goto(base + '/tr/');
-    await scenePage.locator('[data-day-scene]').waitFor();
+    await scenePage.locator('[data-day-scene][data-scroll-ready]').waitFor();
+    const branch = scenePage.locator('.garden-transition');
+    await branch.evaluate(el => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 680, behavior: 'instant' }));
+    await scenePage.waitForFunction(() => document.querySelector('.garden-transition').style.getPropertyValue('--garden-y') !== '');
+    const firstBranchY = await branch.evaluate(el => el.style.getPropertyValue('--garden-y'));
+    await branch.evaluate(el => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 355, behavior: 'instant' }));
+    await scenePage.waitForFunction(initial => document.querySelector('.garden-transition').style.getPropertyValue('--garden-y') !== initial, firstBranchY);
+    await scenePage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     assert.equal(await scenePage.locator('.day-stage-visual').isVisible(), true, sceneCfg.label);
     assert.equal(await scenePage.locator('.day-step-photo').first().isVisible(), false, sceneCfg.label);
     assert.equal(await scenePage.locator('[data-day-step="0"]').getAttribute('data-active'), 'true', sceneCfg.label);

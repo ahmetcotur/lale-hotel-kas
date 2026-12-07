@@ -11,7 +11,6 @@
 
 body { background: var(--sage-paper); }
 .home-editorial, .day-stage-visual { background-color: var(--sage-paper); }
-.home-editorial { overflow-x: clip; }
 .site-header {
   background: var(--sage-light);
   border-bottom-color: var(--sage-line);
@@ -74,6 +73,7 @@ body { background: var(--sage-paper); }
   inline-size: var(--garden-width);
   aspect-ratio: 3 / 2;
   background: var(--garden-art) right top / 100% 100% no-repeat;
+  transform: translate3d(0, var(--garden-y, 0px), 0) scale(var(--garden-flip-x, 1), var(--garden-flip-y, 1));
   pointer-events: none;
 }
 .home-editorial .garden-transition {
@@ -97,7 +97,7 @@ body { background: var(--sage-paper); }
 .home-editorial .home-breakfast::before {
   --garden-width: clamp(260px, 34vw, 530px);
   inset: -40px auto auto var(--garden-edge);
-  transform: scaleX(-1);
+  --garden-flip-x: -1;
   opacity: .94;
 }
 .home-editorial .home-spaces::before {
@@ -109,7 +109,8 @@ body { background: var(--sage-paper); }
 .home-editorial .home-guide::after {
   --garden-width: clamp(225px, 31vw, 470px);
   inset: auto auto 0 0;
-  transform: scale(-1);
+  --garden-flip-x: -1;
+  --garden-flip-y: -1;
   opacity: .91;
 }
 @media (min-width: 761px) and (max-width: 1040px) {
@@ -129,34 +130,6 @@ body { background: var(--sage-paper); }
   .home-editorial .home-hotel::before { inset-block-start: -30px; }
   .home-editorial .home-breakfast::before { inset-block-start: -22px; }
   .home-editorial .home-spaces::before { inset-block-start: -48px; }
-}
-/* Motion applies only to the artwork. Unsupported browsers keep the same static
-   placement, and reduced-motion visitors never get a scroll animation. */
-@keyframes garden-drift {
-  from { translate: 0 var(--garden-lift); }
-  to { translate: 0 var(--garden-drop); }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces, .home-guide) {
-      view-timeline-name: --flower-section;
-      view-timeline-axis: block;
-      --garden-lift: -13px;
-      --garden-drop: 21px;
-    }
-    .home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces)::before,
-    .home-editorial .home-guide::after {
-      animation: garden-drift 1s linear both;
-      animation-timeline: --flower-section;
-      animation-range: cover 5% cover 65%;
-    }
-  }
-  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-    .home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces, .home-guide) {
-      --garden-lift: -9px;
-      --garden-drop: 13px;
-    }
-  }
 }
 @media (forced-colors: active) {
   .home-editorial .garden-transition { display: none; }

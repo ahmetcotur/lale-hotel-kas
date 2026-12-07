@@ -47,6 +47,19 @@ export function useHotelMotion(root, page) {
             });
           }
 
+          // Share the same scroll engine as the hero and rooms, including Safari
+          // versions that do not implement native CSS scroll timelines.
+          element.querySelectorAll('.garden-transition, .home-hotel, .home-breakfast, .home-spaces, .home-guide').forEach(section => {
+            const compact = () => window.innerWidth <= 760;
+            gsap.fromTo(section, {
+              '--garden-y': () => (compact() ? '-9px' : '-13px'),
+            }, {
+              '--garden-y': () => (compact() ? '13px' : '21px'),
+              ease: 'none',
+              scrollTrigger: { trigger: section, start: 'top 96%', end: 'center 35%', scrub: true, invalidateOnRefresh: true },
+            });
+          });
+
           const watermark = element.querySelector('[data-scroll-watermark]');
           const watermarkTrack = watermark?.querySelector('[data-watermark-track]');
           if (watermark && watermarkTrack) {
@@ -65,6 +78,12 @@ export function useHotelMotion(root, page) {
             const bar = scene.querySelector('[data-day-bar]');
             const steps = [...scene.querySelectorAll('[data-day-step]')];
             if (daySteps && frame1 && frame2) {
+              scene.dataset.scrollReady = 'true';
+              cleanups.push(() => {
+                delete scene.dataset.scrollReady;
+                bar?.style.removeProperty('transform');
+                steps.forEach(step => step.removeAttribute('data-active'));
+              });
               const tl = gsap.timeline({
                 scrollTrigger: {
                   trigger: daySteps,
@@ -390,7 +409,7 @@ export function useHotelMotion(root, page) {
         }
 
         document.fonts.ready.then(() => {
-          if (!canceled && active && element.isConnected && window.scrollY < 40) {
+          if (!canceled && active && element.isConnected) {
             ScrollTrigger.refresh();
           }
         });

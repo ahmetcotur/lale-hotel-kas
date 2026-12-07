@@ -373,8 +373,8 @@ select { font-family: var(--sans); }
 .day-step p:last-child { max-width: 44ch; color: var(--text-muted); font-size: 1.02rem; line-height: 1.8; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .day-stage-visual { display: block; position: sticky; top: calc(var(--header, 64px) + 6px); z-index: 2; padding: 8px 0 12px; background: #f8f4ed; }
-  .day-stage-frames {
+  .day-scene[data-scroll-ready] .day-stage-visual { display: block; position: sticky; top: calc(var(--header, 64px) + 6px); z-index: 2; padding: 8px 0 12px; background: #f8f4ed; }
+  .day-scene[data-scroll-ready] .day-stage-frames {
     position: relative;
     aspect-ratio: 16 / 10;
     max-height: min(300px, 31svh);
@@ -386,11 +386,11 @@ select { font-family: var(--sans); }
     transform: translateZ(0);
     backface-visibility: hidden;
   }
-  .day-frame { position: absolute; inset: 0; margin: 0; }
-  .day-frame picture, .day-frame img { width: 100%; height: 100%; object-fit: cover; }
-  .day-frame[data-day-frame="1"],
-  .day-frame[data-day-frame="2"] { clip-path: inset(100% 0% 0% 0%); }
-  .day-frame-badge {
+  .day-scene[data-scroll-ready] .day-frame { position: absolute; inset: 0; margin: 0; }
+  .day-scene[data-scroll-ready] .day-frame picture, .day-scene[data-scroll-ready] .day-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .day-scene[data-scroll-ready] .day-frame[data-day-frame="1"],
+  .day-scene[data-scroll-ready] .day-frame[data-day-frame="2"] { clip-path: inset(100% 0% 0% 0%); }
+  .day-scene[data-scroll-ready] .day-frame-badge {
     position: absolute;
     left: 12px;
     right: 12px;
@@ -406,8 +406,8 @@ select { font-family: var(--sans); }
     font-size: .75rem;
     font-weight: 500;
   }
-  .day-stage-meter { height: 3px; margin-top: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
-  .day-stage-bar {
+  .day-scene[data-scroll-ready] .day-stage-meter { height: 3px; margin-top: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .day-scene[data-scroll-ready] .day-stage-bar {
     display: block;
     width: 100%;
     height: 100%;
@@ -415,9 +415,9 @@ select { font-family: var(--sans); }
     transform: scaleX(var(--day-progress, .15));
     transform-origin: left center;
   }
-  .day-step-photo { display: none; }
-  .day-steps { gap: 0; }
-  .day-step {
+  .day-scene[data-scroll-ready] .day-step-photo { display: none; }
+  .day-scene[data-scroll-ready] .day-steps { gap: 0; }
+  .day-scene[data-scroll-ready] .day-step {
     min-height: 38svh;
     display: flex;
     flex-direction: column;
@@ -428,34 +428,34 @@ select { font-family: var(--sans); }
     transition: border-color 220ms ease;
     scroll-margin-top: min(390px, 46svh);
   }
-  .day-step[data-active="true"] { border-left-color: var(--brand-primary-hover); }
-  .day-step:last-child { padding-bottom: 20px; }
+  .day-scene[data-scroll-ready] .day-step[data-active="true"] { border-left-color: var(--brand-primary-hover); }
+  .day-scene[data-scroll-ready] .day-step:last-child { padding-bottom: 20px; }
 }
 
 @media (min-width: 761px) and (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  .day-stage-visual { top: 146px; }
+  .day-scene[data-scroll-ready] .day-stage-visual { top: 146px; }
 }
 
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .day-scene-grid {
+  .day-scene[data-scroll-ready] .day-scene-grid {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
     gap: clamp(36px, 6vw, 88px);
     align-items: start;
   }
-  .day-stage-visual { top: 162px; z-index: auto; padding: 0; background: transparent; }
-  .day-stage-frames {
+  .day-scene[data-scroll-ready] .day-stage-visual { top: 162px; z-index: auto; padding: 0; background: transparent; }
+  .day-scene[data-scroll-ready] .day-stage-frames {
     aspect-ratio: 5 / 4;
     max-height: min(540px, calc(100svh - 220px));
     border-radius: 28px;
   }
-  .day-frame-badge { left: 16px; right: 16px; bottom: 16px; padding: 10px 14px; font-size: .8rem; border-radius: 12px; gap: 12px; }
-  .day-stage-meter { margin-top: 14px; }
-  .day-step {
+  .day-scene[data-scroll-ready] .day-frame-badge { left: 16px; right: 16px; bottom: 16px; padding: 10px 14px; font-size: .8rem; border-radius: 12px; gap: 12px; }
+  .day-scene[data-scroll-ready] .day-stage-meter { margin-top: 14px; }
+  .day-scene[data-scroll-ready] .day-step {
     min-height: min(52svh, 430px);
     padding: 28px 0 28px 28px;
     scroll-margin-top: 150px;
   }
-  .day-step:last-child { padding-bottom: 28px; }
+  .day-scene[data-scroll-ready] .day-step:last-child { padding-bottom: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -482,7 +482,9 @@ select { font-family: var(--sans); }
     --rooms-bottom-pad: 0px;
     padding-block: 0;
     height: calc(100svh - var(--rooms-top) + var(--rooms-travel, 0px));
-    overflow: clip;
+    /* Keep the sticky ancestor out of Safari's overflow scroll chain.
+       The sticky viewport itself clips the moving room cards. */
+    overflow: visible;
   }
   .home-editorial .home-rooms[data-scroll-active="true"] .home-rooms-sticky {
     position: sticky;

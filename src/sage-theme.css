@@ -6,6 +6,7 @@
   --sage-leaf: #bdcfae;
   --sage-line: #c1cfb5;
   --sage-ink: #354635;
+  --garden-art: url('./art/bougainvillea.webp');
 }
 
 body { background: var(--sage-paper); }
@@ -30,9 +31,6 @@ body { background: var(--sage-paper); }
 .home-editorial .home-guide {
   background-color: var(--sage-wash);
   background-image: linear-gradient(110deg, var(--sage-light), transparent 72%);
-}
-.home-editorial .home-hotel {
-  background: url('./art/bougainvillea.svg') no-repeat right top / clamp(225px, 27vw, 405px) auto;
 }
 .site-footer {
   background-color: var(--sage-wash);
@@ -60,43 +58,73 @@ body { background: var(--sage-paper); }
 .inner-room .journey-next .eyebrow { color: var(--brand-primary-hover); }
 
 
-@media (max-width: 760px) {
-  .home-editorial .home-hotel {
-    background-size: clamp(132px, 36vw, 220px) auto;
-    background-position: right top;
-  }
+/* Photographic branches outside the reading and booking areas.
+   They share one image; variants use different scales, corners and crops. */
+.home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces, .home-guide) {
+  position: relative;
 }
-@media (forced-colors: active) {
-  .site-footer, .home-editorial .home-hotel, .home-editorial .home-guide,
-  .home-editorial .home-rooms { background-image: none; }
-}
-
-/* Repeat the garden motif between chapters, inside existing section padding. */
-.home-editorial :is(.home-breakfast, .home-guide) { position: relative; }
-.home-editorial .home-breakfast::before,
+.home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces)::before,
 .home-editorial .home-guide::after {
   content: '';
   position: absolute;
-  width: clamp(112px, 14vw, 200px);
-  aspect-ratio: 7 / 4;
-  background: url('./art/bougainvillea.svg') no-repeat center / contain;
+  width: var(--garden-width);
+  height: var(--garden-height);
+  background-image: var(--garden-art);
+  background-position: top right;
+  background-repeat: no-repeat;
+  background-size: contain;
   pointer-events: none;
 }
+.home-editorial .day-scene::before {
+  --garden-width: clamp(180px, 29vw, 410px);
+  --garden-height: clamp(72px, 16vw, 235px);
+  inset: 0 0 auto auto;
+  opacity: .9;
+}
+.home-editorial .home-hotel { isolation: isolate; }
+.home-editorial .home-hotel::before {
+  z-index: -1;
+  --garden-width: clamp(210px, 39vw, 560px);
+  --garden-height: clamp(82px, 20vw, 285px);
+  inset: 0 0 auto auto;
+  opacity: .9;
+}
 .home-editorial .home-breakfast::before {
-  inset: 5px auto auto 0;
+  --garden-width: clamp(175px, 23vw, 330px);
+  --garden-height: clamp(70px, 12vw, 136px);
+  inset: 0 auto auto 0;
   transform: scaleX(-1);
-  opacity: .82;
+  opacity: .91;
+}
+.home-editorial .home-spaces::before {
+  --garden-width: clamp(200px, 30vw, 420px);
+  --garden-height: clamp(75px, 16vw, 200px);
+  inset: 0 0 auto auto;
+  opacity: .94;
 }
 .home-editorial .home-guide::after {
+  --garden-width: clamp(185px, 25vw, 360px);
+  --garden-height: clamp(64px, 10vw, 122px);
   inset: auto max(0px, calc((100% - 1440px) / 2)) 0 auto;
   transform: scaleY(-1);
-  opacity: .65;
+  opacity: .9;
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .home-editorial .day-scene::before { --garden-height: 76px; }
 }
 @media (max-width: 760px) {
-  .home-editorial .home-breakfast::before,
-  .home-editorial .home-guide::after { width: clamp(88px, 27vw, 125px); }
+  .home-editorial { --garden-art: url('./art/bougainvillea-mobile.webp'); }
+  .home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces)::before,
+  .home-editorial .home-guide::after {
+    --garden-width: clamp(145px, 45vw, 235px);
+    --garden-height: clamp(60px, 17vw, 74px);
+  }
+  .home-editorial .home-guide::after { --garden-height: 58px; }
 }
 @media (forced-colors: active) {
-  .home-editorial .home-breakfast::before,
+  .site-footer, .home-editorial .home-guide, .home-editorial .home-rooms {
+    background-image: none;
+  }
+  .home-editorial :is(.day-scene, .home-hotel, .home-breakfast, .home-spaces)::before,
   .home-editorial .home-guide::after { content: none; }
 }

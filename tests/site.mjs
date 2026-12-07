@@ -5,8 +5,8 @@ import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { canonicalPaths } from '../src/lib/routes.js';
-import { rooms, physicalRooms } from '../src/data/hotel.js';
+import { canonicalPaths, matchRoute, pathFor, titles } from '../src/lib/routes.js';
+import { local, rooms, physicalRooms } from '../src/data/hotel.js';
 import { todayInKas, shiftDay } from '../src/lib/booking.js';
 
 assert.equal(rooms.length, 9);
@@ -42,6 +42,13 @@ try {
       const result = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
       assert.equal(result.status(), 200, route);
       assert.equal(await page.locator('h1').count(), 1, route);
+      const matched = matchRoute(route);
+      if (matched.page === 'room' || matched.page === 'post') {
+        const parent = matched.page === 'room' ? 'rooms' : 'blog';
+        const breadcrumb = page.locator('.breadcrumbs');
+        assert.equal(await breadcrumb.locator('[aria-current="page"]').textContent(), local(matched.item.title, matched.locale), route);
+        assert.equal(await breadcrumb.getByRole('link', { name: local(titles[parent], matched.locale), exact: true }).getAttribute('href'), pathFor(matched.locale, parent), route);
+      }
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://lalehotelkas.com' + route);
       assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 4);
       const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
@@ -573,6 +580,7 @@ try {
   assert.equal(legacyRoom.headers().location, '/de/zimmer/superior-doppelzimmer-meerblick/');
   assert.equal((await page.goto(base + '/en/does-not-exist/')).status(), 404);
   assert.equal(await page.locator('h1').textContent(), 'Page not found');
+  assert.equal(await page.locator('.breadcrumbs [aria-current="page"]').textContent(), 'Page not found');
   console.log('No-JS HTML, article search, contact form, legacy redirect and localized 404 passed.');
 
   const fallback = await browser.newPage({ viewport: { width: 390, height: 844 } });

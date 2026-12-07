@@ -1,10 +1,10 @@
 /* Lale's garden palette. Decoration only: no layout, motion or booking overrides. */
 :root {
-  --sage-paper: #f2f4ea;
-  --sage-light: #e6ecdc;
-  --sage-wash: #d8e2cd;
-  --sage-leaf: #c9d6bd;
-  --sage-line: #c9d2bf;
+  --sage-paper: #f3f6ec;
+  --sage-light: #e0ead5;
+  --sage-wash: #d2e1c4;
+  --sage-leaf: #bdcfae;
+  --sage-line: #c1cfb5;
   --sage-ink: #354635;
 }
 
@@ -16,7 +16,7 @@ body { background: var(--sage-paper); }
 }
 @supports (backdrop-filter: blur(1px)) {
   .site-header {
-    background: linear-gradient(105deg, rgb(239 244 231 / .96), rgb(218 230 208 / .91));
+    background: linear-gradient(105deg, rgb(237 245 228 / .97), rgb(204 222 187 / .95));
   }
 }
 @media (min-width: 761px) {
@@ -43,6 +43,22 @@ body { background: var(--sage-paper); }
 .footer-bottom { border-top-color: var(--sage-line); }
 .home-editorial .home-nearby, .home-editorial .location-strip { border-top-color: var(--sage-line); }
 .home-editorial .home-nearby .nearby-distance { color: var(--sage-ink); }
+
+/* A stronger sage base and a small bougainvillea accent on detail pages. */
+.breadcrumbs [aria-current="page"] {
+  background-color: var(--sage-light);
+  color: var(--sage-ink);
+  border-inline-start: 2px solid var(--brand-primary-hover);
+  border-radius: 3px;
+  padding: .2em .65em;
+}
+.inner-room .journey-next {
+  background: linear-gradient(105deg, var(--sage-wash), var(--sage-paper) 85%);
+  border-top-color: var(--sage-line);
+  padding-inline: clamp(18px, 4vw, 52px);
+}
+.inner-room .journey-next .eyebrow { color: var(--brand-primary-hover); }
+
 
 @media (max-width: 760px) {
   .home-editorial .home-hotel {

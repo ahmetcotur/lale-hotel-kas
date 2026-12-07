@@ -44,12 +44,22 @@ export function App({ pathname }) {
   }
 
   const Page = pages[page];
+  const parentPage = { room: 'rooms', post: 'blog' }[page];
+  const breadcrumbTitle = item?.title ?? titles[page];
   return <>
     <a href="#main-content" className="skip-link">{local(['İçeriğe geç', 'Skip to content', 'Zum Inhalt springen'], locale)}</a>
     <SiteHeader {...route} />
     <main ref={main} id="main-content" className={page === 'home' ? 'home-editorial' : 'inner-page inner-' + page} tabIndex="-1">
       <div className="reading-progress" aria-hidden="true" />
-      {page !== 'home' && <nav className="wrap breadcrumbs" aria-label={local(['Sayfa yolu', 'Breadcrumb', 'Brotkrumennavigation'], locale)}><a href={pathFor(locale, 'home')}>{local(['Ana sayfa', 'Home', 'Startseite'], locale)}</a><span aria-hidden="true">/</span><span aria-current="page">{local(titles[page] || titles.missing, locale)}</span></nav>}
+      {page !== 'home' && <nav className="wrap breadcrumbs" aria-label={local(['Sayfa yolu', 'Breadcrumb', 'Brotkrumennavigation'], locale)}>
+        <a href={pathFor(locale, 'home')}>{local(['Ana sayfa', 'Home', 'Startseite'], locale)}</a>
+        {parentPage && <>
+          <span aria-hidden="true">/</span>
+          <a href={pathFor(locale, parentPage)}>{local(titles[parentPage], locale)}</a>
+        </>}
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{local(breadcrumbTitle, locale)}</span>
+      </nav>}
       {Page ? <Page {...route} searchOnArrival={searchOnArrival} stay={stay} setStay={setStay} onSearch={() => {
         setStay(stay);
         location.assign(pathFor(locale, 'booking') + '?search=1');

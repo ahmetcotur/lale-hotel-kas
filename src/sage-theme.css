@@ -10,6 +10,9 @@
 }
 
 body { background: var(--sage-paper); }
+/* Keep page-level side swipe from revealing decorative overflow. Do not clip
+   the scrolling sections themselves: their sticky children need the viewport. */
+html:has(.home-editorial) { overflow-x: clip; }
 .home-editorial, .day-stage-visual { background-color: var(--sage-paper); }
 .site-header {
   background: var(--sage-light);

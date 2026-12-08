@@ -13,6 +13,7 @@ const server = await createServer({ mode: 'production', server: { middlewareMode
 try {
   const { App } = await server.ssrLoadModule('/src/App.jsx');
   const { canonicalPaths, matchRoute, redirects } = await server.ssrLoadModule('/src/lib/routes.js');
+  const { homeHeroSizes, homeHeroSrcSet } = await server.ssrLoadModule('/src/lib/heroPhoto.js');
   const { metadata } = await server.ssrLoadModule('/src/lib/seo.js');
   const { breakfastShowcase, hotel, hotelHighlights, hotelPhotography, hotelSpaces, languageTags, rooms } = await server.ssrLoadModule('/src/data/hotel.js');
 
@@ -25,6 +26,7 @@ try {
     const canonical = route.page !== 'missing';
     const head = [
       '<meta name="description" content="' + escape(description) + '">',
+      ...(route.page === 'home' ? ['<link rel="preload" as="image" type="image/webp" imagesrcset="' + escape(homeHeroSrcSet) + '" imagesizes="' + escape(homeHeroSizes) + '" fetchpriority="high">'] : []),
       ...(!index ? ['<meta name="robots" content="noindex,follow">'] : []),
       '<meta name="geo.region" content="TR-07">',
       '<meta name="geo.placename" content="Kaş, Antalya">',

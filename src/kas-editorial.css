@@ -1,0 +1,44 @@
+.home-nearby .home-parking-note {
+  max-width: 66ch;
+  margin: 1.15rem 0 0;
+  font-size: .925rem;
+  line-height: 1.55;
+}
+.kas-editorial {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  max-width: 1130px;
+}
+.guide-chapter {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: clamp(1.8rem, 4.5vw, 3.4rem);
+}
+.guide-chapter .eyebrow { margin-bottom: .65rem; }
+.guide-chapter h2 { font-size: clamp(2rem, 4.4vw, 3.9rem); line-height: 1.05; margin-bottom: .7rem; }
+.guide-chapter > p:not(.eyebrow), .guide-split p:not(.eyebrow) { max-width: 58ch; }
+.guide-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(.7rem, 2vw, 1.5rem); margin: 1.35rem 0; }
+.guide-pair-feature { grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); }
+.guide-figure { margin: 0; min-width: 0; }
+.guide-figure picture, .guide-extras picture { display: block; overflow: hidden; border-radius: .28rem; }
+.guide-figure img, .guide-extras img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.guide-pair picture { aspect-ratio: 4 / 3; }
+.guide-pair-feature picture { aspect-ratio: auto; height: clamp(215px, 36vw, 390px); }
+.guide-figure figcaption { margin-top: .48rem; font-size: .82rem; line-height: 1.35; }
+.guide-split { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); align-items: center; gap: clamp(1.2rem, 4vw, 3rem); }
+.guide-split picture { aspect-ratio: 4 / 3; }
+.guide-canyon picture img { object-position: center 58%; }
+.guide-extras > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.3rem; margin: 1.3rem 0; }
+.guide-extras picture { aspect-ratio: 4 / 3; margin-bottom: .8rem; }
+.guide-credits { margin-top: .75rem; font-size: .84rem; }
+.guide-credits summary { cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
+.guide-credits li { margin-block: .35rem; }
+@media (max-width: 640px) {
+  .guide-split, .guide-extras > div { grid-template-columns: minmax(0,1fr); }
+  .guide-split > div { grid-row: 1; }
+  .guide-pair-feature { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
+  .guide-pair-feature picture { height: clamp(166px, 47vw, 250px); }
+  .guide-extras article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: .8rem; align-items: start; }
+  .guide-extras article picture { grid-row: span 2; }
+  .guide-extras article h3 { margin: 0; }
+}

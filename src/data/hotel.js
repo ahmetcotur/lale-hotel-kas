@@ -67,12 +67,13 @@ export const hotelPhotography = [
   { group: 'hotel', name: 'oda-cati-terasli', label: ['Teras çıkışlı küçük çift kişilik çatı katı oda', 'Compact top-floor double attic opening to a terrace', 'Kleines Doppelzimmer im Dachgeschoss mit Terrassenzugang'] },
 ];
 
-// Approximate distances from the property's Booking.com, Setur and Bookeder listings.
+// Approximate distances. Centre and Büyük Çakıl figures supplied by the hotel.
+export const parkingNote = ['Otelimize ait küçük bir özel otoparkımız var. Park yeri sayısı sınırlı olduğundan yer garantisi veremiyoruz.', 'We have a small private car park. Spaces are limited and cannot be guaranteed.', 'Das Hotel hat einen kleinen Privatparkplatz. Die Stellplätze sind begrenzt und können nicht garantiert werden.'];
 export const hotelNearby = [
   { label: ['Küçük Çakıl Plajı', 'Küçük Çakıl Beach', 'Küçük-Çakıl-Strand'], distance: ['100 m', '100 m', '100 m'], destination: 'Küçük Çakıl Plajı, Kaş' },
   { label: ['Kaş Limanı', 'Kaş harbour', 'Hafen von Kaş'], distance: ['400 m', '400 m', '400 m'], destination: 'Kaş Limanı, Kaş' },
-  { label: ['Kaş merkez', 'Kaş town centre', 'Ortszentrum von Kaş'], distance: ['500 m', '500 m', '500 m'], destination: 'Kaş Merkez, Kaş' },
-  { label: ['Büyük Çakıl Plajı', 'Büyük Çakıl Beach', 'Büyük-Çakıl-Strand'], distance: ['1,3 km', '1.3 km', '1,3 km'], destination: 'Büyük Çakıl Plajı, Kaş' },
+  { label: ['Kaş merkez', 'Kaş town centre', 'Ortszentrum von Kaş'], distance: ['200 m', '200 m', '200 m'], destination: 'Kaş Merkez, Kaş' },
+  { label: ['Büyük Çakıl Plajı', 'Büyük Çakıl Beach', 'Büyük-Çakıl-Strand'], distance: ['500 m', '500 m', '500 m'], destination: 'Büyük Çakıl Plajı, Kaş' },
 ];
 
 export const hotelHighlights = [
@@ -470,7 +471,7 @@ export const posts = [
     slug: ['kucukcakil-ve-kas-limani', 'kucukcakil-and-kas-harbour', 'kucukcakil-und-der-hafen-von-kas'],
     title: ['Küçükçakıl’dan Kaş Limanı’na', 'From Küçükçakıl to Kaş harbour', 'Von Küçükçakıl zum Hafen von Kaş'],
     category: ['Kıyı', 'Coast', 'Küste'],
-    image: 'meis-balkon-yeni',
+    image: 'rehber-uzun-carsi',
     intro: ['Kaş merkezinde denizle çarşıyı birleştiren kısa bir yürüyüş.', 'A short walk between the waterfront and the old town.', 'Ein kurzer Spaziergang zwischen Meer und Altstadt.'],
     body: [
       ['Küçükçakıl kıyısından Hükümet Caddesi boyunca limana doğru yürüyebilirsiniz. Denize girmeyi planlıyorsanız küçük çakıl taşlı giriş için deniz ayakkabısı işinize yarayabilir.', 'From the Küçükçakıl waterfront, follow Hükümet Caddesi towards the harbour. If you plan to swim, water shoes can help on the pebbly shore.', 'Von der Küste in Küçükçakıl führt die Hükümet Caddesi zum Hafen. Für den Einstieg ins Wasser am Kiesstrand können Badeschuhe hilfreich sein.'],
@@ -482,7 +483,7 @@ export const posts = [
     slug: ['kekova-tekne-rotasi', 'kekova-by-boat', 'kekova-mit-dem-boot'],
     title: ['Tekneyle Kekova', 'Kekova by boat', 'Kekova mit dem Boot'],
     category: ['Tekne', 'Boat trips', 'Bootsausflüge'],
-    image: hotel.boat,
+    image: 'rehber-kalekoy',
     intro: ['Kekova ve Kaleköy için tekne gezisi planlarken bilmeniz gerekenler.', 'What to check when planning a boat trip to Kekova and Kaleköy.', 'Was Sie bei einer Bootstour nach Kekova und Kaleköy beachten sollten.'],
     body: [
       ['Kekova çevresinde güzergâh ve yüzme durakları tura göre değişir. Batık kenti tekneden izleyebilir, Kaleköy’e uğrayan bir rota seçebilirsiniz.', 'Routes and swimming stops around Kekova vary by operator. You can see the sunken ruins from the boat and look for an itinerary that includes Kaleköy.', 'Routen und Badestopps rund um Kekova unterscheiden sich je nach Anbieter. Die versunkenen Ruinen sind vom Boot aus zu sehen. Manche Touren halten auch in Kaleköy.'],

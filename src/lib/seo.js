@@ -1,4 +1,4 @@
-import { hotel, hotelNearby, languageTags, local, locales } from '../data/hotel.js';
+import { hotel, parkingNote, languageTags, local, locales } from '../data/hotel.js';
 import sizes from '../data/photoSizes.json';
 import googleReviews from '../data/googleReviews.json';
 import { pathFor, titles } from './routes.js';
@@ -17,31 +17,31 @@ const descriptions = {
 const ogLocales = { tr: 'tr_TR', en: 'en_US', de: 'de_DE' };
 
 const hotelAmenities = {
-  tr: ['Ücretsiz Wi-Fi', 'Özel Otopark', 'Açık Büfe Kahvaltı', 'Klima', 'Balkon', 'Bahçe Terası'],
-  en: ['Free Wi-Fi', 'Private Parking', 'Breakfast Buffet', 'Air Conditioning', 'Balcony', 'Garden Terrace'],
-  de: ['Kostenloses WLAN', 'Privatparkplatz', 'Frühstücksbuffet', 'Klimaanlage', 'Balkon', 'Gartenterrasse'],
+  tr: ['Ücretsiz Wi-Fi', 'Sınırlı Kapasiteli Özel Otopark', 'Açık Büfe Kahvaltı', 'Klima', 'Balkon', 'Bahçe Terası'],
+  en: ['Free Wi-Fi', 'Limited Private Parking', 'Breakfast Buffet', 'Air Conditioning', 'Balcony', 'Garden Terrace'],
+  de: ['Kostenloses WLAN', 'Privatparkplatz mit begrenzter Kapazität', 'Frühstücksbuffet', 'Klimaanlage', 'Balkon', 'Gartenterrasse'],
 };
 
 const faqs = {
   tr: [
     ['Lale Hotel Kaş Küçük Çakıl Plajı’na ne kadar uzaklıkta?', 'Otelimiz Andifli Mahallesi, Hükümet Caddesi No: 19 adresinde, Küçük Çakıl Plajı’na yaklaşık 100 metre (2 dakika) yürüme mesafesindedir.'],
-    ['Otelde kahvaltı ve otopark dahil mi?', 'Evet, Lale Hotel Kaş’ta sabah açık büfe kahvaltı servisi, ücretsiz Wi-Fi ve misafirlere özel otopark bulunmaktadır.'],
+    ['Otelde kahvaltı ve otopark dahil mi?', 'Otelde açık büfe kahvaltı ve ücretsiz Wi-Fi sunulur. ' + parkingNote[0]],
     ['Giriş ve çıkış saatleri nedir?', 'Otelimize giriş (check-in) 14:00 itibarıyla, çıkış (check-out) ise 12:00’ye kadar yapılmaktadır.'],
-    ['Kaş Limanı ve merkeze yürüyerek gidilebilir mi?', 'Evet, Kaş Limanı yaklaşık 400 metre, Kaş merkez ve Uzun Çarşı ise yaklaşık 500 metre yürüme mesafesindedir.'],
+    ['Kaş Limanı ve merkeze yürüyerek gidilebilir mi?', 'Evet, Kaş Limanı yaklaşık 400 metre, Kaş merkezi ise yaklaşık 200 metre uzaklıktadır.'],
     ['Lale Hotel Kaş’a doğrudan online rezervasyon ve satış yapılıyor mu?', 'Evet, web sitemizdeki Rezervasyon sayfasından tarih, oda ve misafir bilgilerini seçerek doğrudan site üzerinden online rezervasyon ve satın alma işlemi yapabilirsiniz.'],
   ],
   en: [
     ['How far is Lale Hotel Kaş from Küçük Çakıl Beach?', 'Located at Hükümet Caddesi No: 19 in Andifli, Kaş, the hotel is approximately 100 metres (a 2-minute walk) from Küçük Çakıl Beach.'],
-    ['Does Lale Hotel Kaş offer breakfast and parking?', 'Yes, Lale Hotel Kaş serves a breakfast buffet and provides free Wi-Fi and private guest parking.'],
+    ['Does Lale Hotel Kaş offer breakfast and parking?', 'The hotel offers a breakfast buffet and free Wi-Fi. ' + parkingNote[1]],
     ['What are the check-in and check-out times?', 'Check-in starts at 14:00 and check-out is until 12:00.'],
-    ['Can I walk to Kaş harbour and town centre?', 'Yes, Kaş harbour is approximately 400 metres away and Kaş town centre is about 500 metres on foot.'],
+    ['Can I walk to Kaş harbour and town centre?', 'Yes, Kaş harbour is approximately 400 metres away and Kaş town centre is about 200 metres away.'],
     ['Can I book directly online at Lale Hotel Kaş?', 'Yes, you can select your dates, rooms, and guest details directly on our Booking page to complete an online reservation.'],
   ],
   de: [
     ['Wie weit ist das Lale Hotel Kaş vom Strand Küçük Çakıl entfernt?', 'Unser Hotel liegt in der Hükümet Caddesi Nr. 19 in Andifli, Kaş, etwa 100 Meter (2 Gehminuten) vom Strand Küçük Çakıl entfernt.'],
-    ['Bietet das Hotel Frühstück und Parkplätze an?', 'Ja, im Lale Hotel Kaş erwarten Sie ein Frühstücksbuffet, kostenloses WLAN und ein hoteleigener Privatparkplatz.'],
+    ['Bietet das Hotel Frühstück und Parkplätze an?', 'Im Hotel gibt es ein Frühstücksbuffet und kostenloses WLAN. ' + parkingNote[2]],
     ['Wann sind Check-in und Check-out?', 'Der Check-in ist ab 14:00 Uhr und der Check-out bis 12:00 Uhr möglich.'],
-    ['Sind der Hafen und das Ortszentrum von Kaş zu Fuß erreichbar?', 'Ja, der Hafen von Kaş ist etwa 400 Meter und das Ortszentrum rund 500 Meter zu Fuß entfernt.'],
+    ['Sind der Hafen und das Ortszentrum von Kaş zu Fuß erreichbar?', 'Ja, der Hafen von Kaş ist etwa 400 Meter und das Ortszentrum rund 200 Meter entfernt.'],
     ['Kann ich direkt online beim Lale Hotel Kaş buchen?', 'Ja, auf unserer Buchungsseite können Sie Reisedaten, Zimmer und Gästedaten direkt auswählen und Ihre Buchung online abschließen.'],
   ],
 };

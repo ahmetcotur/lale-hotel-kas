@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, MapPin, Mail, Phone, Search } from 'lucide-react';
-import { breakfastShowcase, dayInKasSteps, hotel, hotelHighlights, hotelNearby, hotelPhotography, hotelSpaces, local, rooms, posts, activities } from '../data/hotel.js';
+import { breakfastShowcase, dayInKasSteps, hotel, hotelHighlights, hotelNearby, hotelPhotography, hotelSpaces, local, parkingNote, rooms, posts, activities } from '../data/hotel.js';
+import { guidePhotos, guideCollections } from '../data/kasGuide.js';
+import guidePhotoCredits from '../data/guidePhotoCredits.json';
+import '../kas-editorial.css';
 import { analyticsId, track } from '../lib/analytics.js';
 import { pathFor, titles } from '../lib/routes.js';
 import { HotelMap, HotelProfileLinks, PageHeading, Photo, PhotoGallery, GuestReviewsPrompt } from '../components/HotelUI.jsx';
@@ -269,7 +272,7 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
             <span className="eyebrow">Lale Hotel Kaş</span>
             <h2>{local(['Bir aile. Bir adres. Bir dolu hatıra.', 'One family. One place. So many memories.', 'Eine Familie. Ein Ort. Viele Erinnerungen.'], locale)}</h2>
             <p>{local(story, locale)}</p>
-            <p>{local(['Sabah açık büfe kahvaltıdan sonra Küçük Çakıl’a yüzmeye inebilir, akşam yemeği için liman çevresine yürüyebilirsiniz. Otelde ücretsiz Wi-Fi ve özel otopark bulunuyor.', 'After the breakfast buffet, head down to Küçük Çakıl for a swim. In the evening, walk to the harbour for dinner. The hotel offers free Wi-Fi and private parking.', 'Nach dem Frühstücksbuffet können Sie zum Baden nach Küçük Çakıl hinuntergehen. Abends erreichen Sie die Restaurants am Hafen zu Fuß. Das Hotel bietet kostenloses WLAN und einen Privatparkplatz.'], locale)}</p>
+            <p>{local(['Sabah açık büfe kahvaltıdan sonra Küçük Çakıl’a yüzmeye inebilir, akşam yemeği için liman çevresine yürüyebilirsiniz. Otelde ücretsiz Wi-Fi bulunuyor.', 'After the breakfast buffet, head down to Küçük Çakıl for a swim. In the evening, walk to the harbour for dinner. The hotel offers free Wi-Fi.', 'Nach dem Frühstücksbuffet können Sie zum Baden nach Küçük Çakıl hinuntergehen. Abends erreichen Sie die Restaurants am Hafen zu Fuß. Das Hotel bietet kostenloses WLAN.'], locale)}</p>
             <div className="home-hotel-links">
               <Link locale={locale} page="about" />
               <Link locale={locale} page="gallery">{local(['Otel fotoğrafları', 'Hotel photos', 'Hotelfotos'], locale)}</Link>
@@ -291,6 +294,7 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
             })}
           </ul>
           <p className="small muted">{local(['Mesafeler yaklaşıktır. Yürüyüş rotası için konumu seçin.', 'Distances are approximate. Select a place for walking directions.', 'Die Entfernungen sind Richtwerte. Wählen Sie ein Ziel für die Route zu Fuß.'], locale)}</p>
+          <p className="home-parking-note">{local(parkingNote, locale)}</p>
         </div>
 
       </section>
@@ -443,12 +447,81 @@ function PostCard({ locale, post }) {
   return <article className="journal-card"><a className="card-photo" href={pathFor(locale, 'post', post)} aria-label={local(post.title, locale)}><Photo name={post.image} alt="" sizes="(min-width: 700px) 45vw, 94vw" /></a><p className="eyebrow">{local(post.category, locale)}</p><h2><Link locale={locale} page="post" item={post} className="title-link">{local(post.title, locale)}</Link></h2><p>{local(post.intro, locale)}</p></article>;
 }
 
+function GuideFigure({ name, locale, wide = false, priority = false }) {
+  const label = local(guidePhotos[name].label, locale);
+  return <figure className="guide-figure">
+    <Photo name={name} alt={label} priority={priority} sizes={wide ? '(min-width: 1200px) 700px, (min-width: 760px) 57vw, 92vw' : '(min-width: 1200px) 540px, (min-width: 650px) 45vw, 92vw'} />
+    <figcaption>{label}</figcaption>
+  </figure>;
+}
+
+function GuideCredits({ locale, photos = Object.keys(guidePhotos) }) {
+  return <details className="guide-credits">
+    <summary>{local(['Fotoğraf kaynakları', 'Photo credits', 'Bildnachweise'], locale)}</summary>
+    <ul>{photos.map(name => {
+      const { author, source, license, licenseUrl } = guidePhotoCredits[name];
+      return <li key={name}><a href={source}>{local(guidePhotos[name].label, locale)}</a> · {author} · <a href={licenseUrl}>{license}</a></li>;
+    })}</ul>
+    <p>{local(['Fotoğraflar web için kırpılıp boyutlandırıldı; aynı lisans koşulları geçerlidir.', 'Photos are cropped and resized for the web; the same licence terms apply.', 'Die Fotos wurden fürs Web zugeschnitten und skaliert; die jeweiligen Lizenzbedingungen gelten weiter.'], locale)}</p>
+  </details>;
+}
+
 export function GuidePage({ locale }) {
-  return <><PageHeading title={local(titles.guide, locale)} description={local(['Kıyıda kısa bir yürüyüşten Likya Yolu’na, Kaş’ta gezilecek yerler.', 'From a stroll along the waterfront to a stage of the Lycian Way.', 'Vom Spaziergang am Wasser bis zur Etappe auf dem Lykischen Weg.'], locale)} /><section className="wrap section section-topless activity-list">{activities.map(activity => {
-    const post = posts.find(entry => entry.id === activity.post);
-    const label = local(post?.title ?? activity.title, locale);
-    return <article className="activity" key={activity.post ?? activity.image}><Photo name={post?.image ?? activity.image} alt={label} sizes="(min-width: 700px) 30vw, 90vw" /><div><h2>{label}</h2><p>{local(post?.intro ?? activity.description, locale)}</p>{post && <Link locale={locale} page="post" item={post}>{local(['Rehberi okuyun', 'Read the guide', 'Reiseführer lesen'], locale)}</Link>}</div></article>;
-  })}<Link locale={locale} page="blog" /></section></>;
+  const coast = posts.find(post => post.id === 'coast');
+  const kekova = posts.find(post => post.id === 'kekova');
+  const more = local(['Rotayı okuyun', 'Read the route', 'Route lesen'], locale);
+  function collection(index) {
+    const item = guideCollections[index];
+    return <section className="guide-chapter" aria-labelledby={item.id}>
+      <p className="eyebrow">{local(item.kicker, locale)}</p>
+      <h2 id={item.id}>{local(item.title, locale)}</h2>
+      <p>{local(item.description, locale)}</p>
+      <div className="guide-pair">{item.photos.map(name => <GuideFigure name={name} locale={locale} key={name} />)}</div>
+    </section>;
+  }
+  return <>
+    <PageHeading title={local(titles.guide, locale)} description={local(['Çarşı sokakları, çakıl koyları ve Likya’dan kalan izler. Kaş’ı keşfetmek için otelden başlayın.', 'Market lanes, pebble coves and traces of Lycia. Start your day in Kaş at the hotel.', 'Basargassen, Kiesbuchten und Spuren Lykiens. Entdecken Sie Kaş vom Hotel aus.'], locale)} />
+    <div className="wrap section section-topless kas-editorial">
+      <section className="guide-chapter" aria-labelledby="uzun-carsi">
+        <p className="eyebrow">{local(['01 · Kaş merkez', '01 · Old town', '01 · Altstadt'], locale)}</p>
+        <h2 id="uzun-carsi">{local(['Uzun Çarşı ve Aslanlı Mezar', 'Uzun Çarşı and the Lion’s Tomb', 'Uzun Çarşı und das Löwengrab'], locale)}</h2>
+        <p>{local(['Limandan taş döşeli çarşıya çıkın. Dükkânların arasındaki yokuşun sonunda, aslan başlı Likya lahdi karşınıza çıkar.', 'Walk up from the harbour into the stone-paved bazaar. At the top of the lane, a Lycian sarcophagus with lion heads stands among the shops.', 'Gehen Sie vom Hafen hinauf in den gepflasterten Basar. Oben in der Gasse steht zwischen den Läden ein lykischer Sarkophag mit Löwenköpfen.'], locale)}</p>
+        <div className="guide-pair guide-pair-feature">
+          <GuideFigure name="rehber-uzun-carsi" locale={locale} wide priority />
+          <GuideFigure name="rehber-aslanli-mezar" locale={locale} />
+        </div>
+        <Link locale={locale} page="post" item={coast}>{more}</Link>
+      </section>
+      {collection(0)}
+      <section className="guide-chapter guide-split" aria-labelledby="kekova">
+        <GuideFigure name={kekova.image} locale={locale} wide />
+        <div>
+          <p className="eyebrow">{local(['03 · Tekne rotası', '03 · By boat', '03 · Mit dem Boot'], locale)}</p>
+          <h2 id="kekova">{local(['Kekova ve Kaleköy', 'Kekova and Kaleköy', 'Kekova und Kaleköy'], locale)}</h2>
+          <p>{local(['Batık kenti tekneden izleyin. Kaleköy’de mola veren bir rota seçerseniz Simena Kalesi’ne çıkan sokakları da gezebilirsiniz.', 'See the sunken ruins from the boat. If your trip stops at Kaleköy, you can also explore the lanes leading up to Simena Castle.', 'Vom Boot aus sehen Sie die versunkenen Ruinen. Bei einem Halt in Kaleköy können Sie auch die Gassen hinauf zur Burg von Simena erkunden.'], locale)}</p>
+          <Link locale={locale} page="post" item={kekova}>{more}</Link>
+        </div>
+      </section>
+      {collection(1)}
+      <section className="guide-chapter guide-split guide-canyon" aria-labelledby="saklikent">
+        <GuideFigure name="rehber-saklikent" locale={locale} wide />
+        <div>
+          <p className="eyebrow">{local(['05 · Doğa', '05 · Nature', '05 · Natur'], locale)}</p>
+          <h2 id="saklikent">{local(['Saklıkent Kanyonu', 'Saklıkent Canyon', 'Saklıkent-Schlucht'], locale)}</h2>
+          <p>{local(['Kanyonun yüksek kaya duvarları arasında kıyıdan bambaşka bir manzara var. Yola çıkmadan önce ziyaret koşullarını kontrol edin.', 'Between the tall canyon walls, the landscape is quite different from the coast. Check visiting conditions before you set out.', 'Zwischen den hohen Felswänden sieht die Landschaft ganz anders aus als an der Küste. Prüfen Sie vor dem Ausflug die Besuchsbedingungen.'], locale)}</p>
+        </div>
+      </section>
+      <section className="guide-chapter guide-extras" aria-labelledby="more-kas">
+        <h2 id="more-kas">{local(['Kaş’ta daha fazlası', 'More ways to explore Kaş', 'Kaş weiter entdecken'], locale)}</h2>
+        <div>{activities.filter(activity => !activity.post).map(activity => <article key={activity.image}>
+          <Photo name={activity.image} alt="" sizes="(min-width: 800px) 27vw, 92vw" />
+          <h3>{local(activity.title, locale)}</h3><p>{local(activity.description, locale)}</p>
+        </article>)}</div>
+        <Link locale={locale} page="blog" />
+      </section>
+      <GuideCredits locale={locale} />
+    </div>
+  </>;
 }
 
 export function BlogPage({ locale }) {
@@ -463,7 +536,7 @@ export function BlogPage({ locale }) {
 }
 
 export function PostPage({ locale, item }) {
-  return <article><PageHeading title={local(item.title, locale)} description={local(item.intro, locale)}><Link locale={locale} page="blog" /></PageHeading><div className="wrap"><Photo name={item.image} alt={local(item.title, locale)} priority className="article-photo" /></div><div className="prose section">{item.body.map((paragraph, index) => <p key={index}>{local(paragraph, locale)}</p>)}<Link locale={locale} page="guide" /></div></article>;
+  return <article><PageHeading title={local(item.title, locale)} description={local(item.intro, locale)}><Link locale={locale} page="blog" /></PageHeading><div className="wrap"><Photo name={item.image} alt={local(guidePhotos[item.image]?.label ?? item.title, locale)} priority className="article-photo" /></div><div className="prose section">{item.body.map((paragraph, index) => <p key={index}>{local(paragraph, locale)}</p>)}<Link locale={locale} page="guide" />{guidePhotos[item.image] && <GuideCredits locale={locale} photos={[item.image]} />}</div></article>;
 }
 
 export function ContactPage({ locale }) {
@@ -484,6 +557,7 @@ export function ContactPage({ locale }) {
       <p><MapPin aria-hidden="true" size={18} /> {hotel.address}</p>
       <p><Phone aria-hidden="true" size={18} /> <a href={'tel:' + hotel.tel}>{hotel.phone}</a></p>
       <p><Mail aria-hidden="true" size={18} /> <a href={'mailto:' + hotel.email}>{hotel.email}</a></p>
+      <p>{local(parkingNote, locale)}</p>
       <HotelProfileLinks locale={locale} directions />
     </div>
     <form className="surface-form" onSubmit={sendMail} onChange={() => draft && setDraft(null)}>

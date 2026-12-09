@@ -258,5 +258,37 @@
   "oda-cati-terasli": [
     1600,
     1169
+  ],
+  "rehber-uzun-carsi": [
+    862,
+    1150
+  ],
+  "rehber-aslanli-mezar": [
+    1340,
+    1001
+  ],
+  "rehber-kucuk-cakil": [
+    1300,
+    1055
+  ],
+  "rehber-buyuk-cakil": [
+    1280,
+    960
+  ],
+  "rehber-kalekoy": [
+    1340,
+    890
+  ],
+  "rehber-patara": [
+    1340,
+    892
+  ],
+  "rehber-letoon": [
+    879,
+    590
+  ],
+  "rehber-saklikent": [
+    1340,
+    1072
   ]
 }

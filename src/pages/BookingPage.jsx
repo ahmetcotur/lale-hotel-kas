@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarClock, Check, CreditCard, MessageCircle, ShieldCheck, Sparkles, Wifi, Coffee, Car } from 'lucide-react';
-import { hotel, local, rooms } from '../data/hotel.js';
+import { hotel, local, parkingNote, rooms } from '../data/hotel.js';
 import {
   allowedRange,
   demoQuoteFor,
@@ -336,7 +336,7 @@ export function BookingPage({ locale, stay, setStay, searchOnArrival }) {
                     <ul className="booking-direct-perks">
                       <li><Coffee size={17} aria-hidden="true" /><span>{t(['Açık büfe bahçe kahvaltısı', 'Garden breakfast buffet', 'Frühstücksbuffet im Garten'])}</span></li>
                       <li><Wifi size={17} aria-hidden="true" /><span>{t(['Ücretsiz yüksek hızlı Wi-Fi', 'Complimentary Wi-Fi', 'Kostenloses WLAN'])}</span></li>
-                      <li><Car size={17} aria-hidden="true" /><span>{t(['Misafirlere özel otopark', 'Private guest parking', 'Hoteleigener Parkplatz'])}</span></li>
+                      <li><Car size={17} aria-hidden="true" /><span>{local(parkingNote, locale)}</span></li>
                       <li><CalendarClock size={17} aria-hidden="true" /><span>{t(['Giriş 14:00 · Çıkış 12:00 · Küçük Çakıl ≈ 100 m', 'Check-in 14:00 · Check-out 12:00 · Beach ≈ 100 m', 'Check-in 14:00 · Check-out 12:00 · Strand ≈ 100 m'])}</span></li>
                     </ul>
                   </div>

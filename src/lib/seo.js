@@ -11,7 +11,7 @@ const descriptions = {
   guide: ['Küçükçakıl, Kekova, dalış ve Likya Yolu için kısa Kaş rehberi.', 'A short Kaş guide to Küçükçakıl, Kekova, diving and the Lycian Way.', 'Ein kurzer Kaş-Reiseführer für Küçükçakıl, Kekova, Tauchen und den Lykischen Weg.'],
   blog: ['Kaş’ta kıyı yürüyüşleri ve tekne gezileri için yerel gezi notları.', 'Local notes for coastal walks and boat trips around Kaş.', 'Tipps für Küstenspaziergänge und Bootsausflüge rund um Kaş.'],
   contact: ['Lale Hotel Kaş’ın adresi, telefon numarası ve yol tarifi.', 'Address, phone number and directions for Lale Hotel Kaş.', 'Adresse, Telefonnummer und Anfahrt zum Lale Hotel Kaş.'],
-  booking: ['Lale Hotel Kaş için tarih ve misafir sayısını seçip otelin güncel oda müsaitliğini kontrol edin.', 'Choose your dates and guests and check live room availability at Lale Hotel Kaş.', 'Wählen Sie Reisedaten und Gästezahl und prüfen Sie die Zimmerverfügbarkeit im Lale Hotel Kaş.'],
+  booking: ['Tarih ve oda tercihinizi seçin; güncel fiyat ve müsaitliği Lale Hotel Kaş’a WhatsApp’tan sorun.', 'Choose your dates and preferred rooms, then ask Lale Hotel Kaş for current rates and availability via WhatsApp.', 'Wählen Sie Reisedaten und Wunschzimmer und fragen Sie das Lale Hotel Kaş per WhatsApp nach aktuellen Preisen und Verfügbarkeit.'],
 };
 
 const ogLocales = { tr: 'tr_TR', en: 'en_US', de: 'de_DE' };
@@ -28,21 +28,21 @@ const faqs = {
     ['Otelde kahvaltı ve otopark dahil mi?', 'Otelde açık büfe kahvaltı ve ücretsiz Wi-Fi sunulur. ' + parkingNote[0]],
     ['Giriş ve çıkış saatleri nedir?', 'Otelimize giriş (check-in) 14:00 itibarıyla, çıkış (check-out) ise 12:00’ye kadar yapılmaktadır.'],
     ['Kaş Limanı ve merkeze yürüyerek gidilebilir mi?', 'Evet, Kaş Limanı yaklaşık 400 metre, Kaş merkezi ise yaklaşık 200 metre uzaklıktadır.'],
-    ['Lale Hotel Kaş’a doğrudan online rezervasyon ve satış yapılıyor mu?', 'Evet, web sitemizdeki Rezervasyon sayfasından tarih, oda ve misafir bilgilerini seçerek doğrudan site üzerinden online rezervasyon ve satın alma işlemi yapabilirsiniz.'],
+    ['Lale Hotel Kaş’a nasıl rezervasyon talebi gönderebilirim?', 'Tarih ve oda tercihinizi seçip talebinizi WhatsApp üzerinden otele iletebilirsiniz. Fiyat, müsaitlik ve rezervasyon otelin teyidine bağlıdır.'],
   ],
   en: [
     ['How far is Lale Hotel Kaş from Küçük Çakıl Beach?', 'Located at Hükümet Caddesi No: 19 in Andifli, Kaş, the hotel is approximately 100 metres (a 2-minute walk) from Küçük Çakıl Beach.'],
     ['Does Lale Hotel Kaş offer breakfast and parking?', 'The hotel offers a breakfast buffet and free Wi-Fi. ' + parkingNote[1]],
     ['What are the check-in and check-out times?', 'Check-in starts at 14:00 and check-out is until 12:00.'],
     ['Can I walk to Kaş harbour and town centre?', 'Yes, Kaş harbour is approximately 400 metres away and Kaş town centre is about 200 metres away.'],
-    ['Can I book directly online at Lale Hotel Kaş?', 'Yes, you can select your dates, rooms, and guest details directly on our Booking page to complete an online reservation.'],
+    ['How can I request a reservation at Lale Hotel Kaş?', 'Choose your dates and preferred rooms, then send the hotel an inquiry via WhatsApp. Rates, availability and reservations are subject to hotel confirmation.'],
   ],
   de: [
     ['Wie weit ist das Lale Hotel Kaş vom Strand Küçük Çakıl entfernt?', 'Unser Hotel liegt in der Hükümet Caddesi Nr. 19 in Andifli, Kaş, etwa 100 Meter (2 Gehminuten) vom Strand Küçük Çakıl entfernt.'],
     ['Bietet das Hotel Frühstück und Parkplätze an?', 'Im Hotel gibt es ein Frühstücksbuffet und kostenloses WLAN. ' + parkingNote[2]],
     ['Wann sind Check-in und Check-out?', 'Der Check-in ist ab 14:00 Uhr und der Check-out bis 12:00 Uhr möglich.'],
     ['Sind der Hafen und das Ortszentrum von Kaş zu Fuß erreichbar?', 'Ja, der Hafen von Kaş ist etwa 400 Meter und das Ortszentrum rund 200 Meter entfernt.'],
-    ['Kann ich direkt online beim Lale Hotel Kaş buchen?', 'Ja, auf unserer Buchungsseite können Sie Reisedaten, Zimmer und Gästedaten direkt auswählen und Ihre Buchung online abschließen.'],
+    ['Wie sende ich eine Buchungsanfrage an das Lale Hotel Kaş?', 'Wählen Sie Reisedaten und Wunschzimmer und senden Sie Ihre Anfrage per WhatsApp an das Hotel. Preise, Verfügbarkeit und Buchung werden vom Hotel bestätigt.'],
   ],
 };
 
@@ -86,27 +86,6 @@ export function metadata({ locale, page, item }) {
       name,
       value: true,
     })),
-    potentialAction: {
-      '@type': 'ReserveAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: hotel.url + pathFor(locale, 'booking'),
-        actionPlatform: [
-          'http://schema.org/DesktopWebPlatform',
-          'http://schema.org/MobileWebPlatform',
-        ],
-      },
-      result: {
-        '@type': 'LodgingReservation',
-        name: hotel.name,
-      },
-    },
-    makesOffer: {
-      '@type': 'Offer',
-      url: hotel.url + pathFor(locale, 'booking'),
-      priceCurrency: 'TRY',
-      availability: 'https://schema.org/InStock',
-    },
     ...(typeof googleReviews.rating === 'number' && typeof googleReviews.reviewCount === 'number' && googleReviews.reviewCount > 0
       ? {
           aggregateRating: {

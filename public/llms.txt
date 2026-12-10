@@ -10,7 +10,7 @@
 - **WhatsApp:** https://wa.me/905332153595
 - **Email:** info@lalehotelkas.com
 - **Check-in / Check-out:** 14:00 / 12:00
-- **Direct Booking & Online Sales:** Direct online booking and room sales are handled directly on the website (`/tr/rezervasyon/`, `/en/booking/`, `/de/buchung/`), as well as via phone and WhatsApp.
+- **Reservation inquiries:** Choose dates and preferred rooms on the website (/tr/rezervasyon/, /en/booking/, /de/buchung/) and send a WhatsApp inquiry. Rates and availability are confirmed by the hotel. This website does not take payment or complete reservations.
 - **Amenities:** Breakfast buffet, free Wi-Fi, private guest parking, air conditioning, garden terrace, balconies (sea/islands/city/mountain views depending on room category)
 - **Languages:** Turkish (`/tr/`), English (`/en/`), German (`/de/`)
 

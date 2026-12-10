@@ -53,6 +53,7 @@ try {
       assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 4);
       const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
       assert.ok(schema['@graph'].some(node => node['@type'] === 'Hotel' && node.telephone === '+90 242 836 10 74'));
+      assert.doesNotMatch(JSON.stringify(schema), /ReserveAction|InStock|"makesOffer"/);
       assert.ok(schema['@graph'].every(node => !['Offer', 'AggregateRating'].includes(node['@type'])));
       for (const href of await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => new URL(link.href).pathname))) {
         assert.ok(knownPaths.has(href), route + ' → ' + href);
@@ -402,9 +403,9 @@ try {
   console.log('Sticky home booking bar passed at 1440px, 390px and 320px');
 
   const flow = [
-    { locale: 'tr', route: '/tr/', booking: '/tr/rezervasyon/', verify: 'Müsaitliği kontrol et' },
-    { locale: 'en', route: '/en/', booking: '/en/booking/', verify: 'Check availability' },
-    { locale: 'de', route: '/de/', booking: '/de/buchung/', verify: 'Verfügbarkeit prüfen' },
+    { locale: 'tr', route: '/tr/', booking: '/tr/rezervasyon/', verify: 'Odaları göster' },
+    { locale: 'en', route: '/en/', booking: '/en/booking/', verify: 'Show rooms' },
+    { locale: 'de', route: '/de/', booking: '/de/buchung/', verify: 'Zimmer anzeigen' },
   ];
   const start = shiftDay(today, 1);
   const end = shiftDay(start, 3);
@@ -444,10 +445,9 @@ try {
     await page.locator('.room-choice').first().waitFor();
     assert.match(await page.locator('.stay-summary').innerText(), /3 (gece|nights|Nächte)/);
     assert.equal(await page.locator('.room-choices').count(), multiRoom ? 2 : 1);
-    assert.ok((await page.locator('.soldout-demo-section .soldout-card').count()) >= 1, 'expected demo sold-out category on default window');
+    assert.equal(await page.locator('.soldout-demo-section, .rate-plan-switch, .summary-total').count(), 0);
     await page.locator('.room-choice').first().click();
     const continueBtn = page.locator('.booking-continue');
-    const handoff = page.locator('.booking-handoff a.whatsapp-handoff');
     if (multiRoom) {
       assert.equal(await continueBtn.count(), 0);
       const second = page.locator('.room-choices').nth(1).locator('.room-choice');
@@ -457,10 +457,6 @@ try {
       assert.equal(await page.locator('.summary-room').count(), 1);
     }
     await continueBtn.waitFor();
-    await handoff.waitFor();
-    const href = await handoff.getAttribute('href');
-    assert.ok(href?.startsWith('https://wa.me/'), href);
-    assert.ok((await page.locator('.summary-total-final').textContent())?.trim().length > 0);
     if (index < 2) {
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
       const step1Axe = await page.evaluate(async () => {
@@ -471,40 +467,30 @@ try {
     }
     await page.screenshot({ path: join(artifacts, 'booking-' + viewport.width + '.png') });
 
+    const selectedRooms = await page.locator('.booking-room-card.is-selected .room-choice-title').allTextContents();
     await continueBtn.click();
-    await page.locator('input[name="guestName"]').waitFor();
-    await page.locator('input[name="guestName"]').fill('Ayse Yilmaz');
-    await page.locator('input[name="guestEmail"]').fill('ayse@example.com');
-    await page.locator('input[name="guestPhone"]').fill('+90 532 000 00 00');
-    if (index === 0) {
-      await page.locator('.payment-option input[value="card"]').click();
-      await page.locator('.demo-autofill-btn').click();
-      assert.ok((await page.locator('input[name="cardNumber"]').inputValue()).includes('4543'));
-    }
-    await page.locator('.terms-check input[type="checkbox"]').check();
-    if (index === 0) {
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-      const step2Axe = await page.evaluate(async () => {
-        const result = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
-        return result.violations.map(violation => [violation.id, violation.nodes.map(node => node.target)]);
-      });
-      assert.deepEqual(step2Axe, [], labels.booking + ' Step 2 axe violations at ' + viewport.width);
-    }
-    await page.locator('.booking-submit-demo').click();
-    await page.locator('.booking-confirmed').waitFor();
-    const demoCode = (await page.locator('.confirmed-code').textContent())?.trim();
-    assert.match(demoCode, /^DEMO-LALE-\d{4}-\d{4}$/, 'unexpected demo code: ' + demoCode);
-    const confirmWaHref = await page.locator('.confirmed-actions a').getAttribute('href');
-    assert.ok(confirmWaHref?.startsWith('https://wa.me/'), confirmWaHref);
-    if (index === 0) {
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-      const step3Axe = await page.evaluate(async () => {
-        const result = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
-        return result.violations.map(violation => [violation.id, violation.nodes.map(node => node.target)]);
-      });
-      assert.deepEqual(step3Axe, [], labels.booking + ' Step 3 axe violations at ' + viewport.width);
-    }
-    console.log(labels.booking + ' Awwwards demo booking (all steps + WCAG) passed at ' + viewport.width + 'px');
+    await page.locator('.confirmed-grid').waitFor();
+    assert.equal(await page.locator('.booking-stage input, .booking-stage form').count(), 0);
+    assert.match(await page.locator('.booking-confirmed').innerText(), /Henüz talep gönderilmedi|Nothing has been sent yet|noch nicht gesendet/);
+    const inquiry = new URL(await page.locator('.whatsapp-handoff').getAttribute('href'));
+    assert.equal(inquiry.origin + inquiry.pathname, 'https://wa.me/905332153595');
+    const draft = inquiry.searchParams.get('text');
+    assert.equal(draft.split('\n').length, 5);
+    assert.ok(draft.includes(start) && draft.includes(end));
+    assert.match(draft, multiRoom ? /5 (yetişkin|Erwachsene)/ : /2 adults/);
+    for (const room of selectedRooms) assert.ok(draft.includes(room), room);
+    assert.doesNotMatch(draft, /DEMO|@|₺/i);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const summaryAxe = await page.evaluate(async () => {
+      const result = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });
+      return result.violations.map(violation => [violation.id, violation.nodes.map(node => node.target)]);
+    });
+    assert.deepEqual(summaryAxe, [], labels.booking + ' summary axe violations at ' + viewport.width);
+    await page.locator('.confirmed-actions button').click();
+    await page.locator('.room-results').waitFor();
+    assert.deepEqual(await page.locator('.booking-room-card.is-selected .room-choice-title').allTextContents(), selectedRooms);
+    console.log(labels.booking + ' room selection, WhatsApp draft and accessibility passed at ' + viewport.width + 'px');
     await page.close();
   }
 

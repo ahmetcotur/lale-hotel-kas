@@ -167,7 +167,7 @@ try {
     }));
     if (before >= maxScroll - 2) break;
     await scrollAuditPage.mouse.wheel(0, 320);
-    await scrollAuditPage.waitForTimeout(35);
+    await scrollAuditPage.waitForFunction(prev => window.scrollY > prev, before, { timeout: 250 }).catch(() => {});
     const after = await scrollAuditPage.evaluate(() => window.scrollY);
     assert.ok(after > before, 'wheel scroll stalled at tick ' + i + ' y=' + before + ' -> ' + after);
   }

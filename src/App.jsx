@@ -5,6 +5,7 @@ import { emptyStay, readStay } from './lib/booking.js';
 import { metadata } from './lib/seo.js';
 import { track } from './lib/analytics.js';
 import { AnalyticsConsent } from './components/AnalyticsConsent.jsx';
+import { BreezeStage } from './components/BreezeStage.jsx';
 import { PageHeading, SiteFooter, SiteHeader } from './components/HotelUI.jsx';
 import { useHotelMotion } from './components/useHotelMotion.js';
 import { AboutPage, BlogPage, ContactPage, GalleryPage, GuidePage, HomePage, PolicyPage, PostPage, RoomPage, RoomsPage } from './pages/HotelPages.jsx';
@@ -70,6 +71,7 @@ export function App({ pathname }) {
       if (page === 'rooms') track('view_item_list', { items: rooms.map(room => ({ item_id: room.id, item_name: local(room.title, locale) })) });
       if (page === 'room') track('view_item', { items: [{ item_id: item.id, item_name: local(item.title, locale) }] });
     }} />
+    {page === 'home' && <BreezeStage />}
     <SiteFooter locale={locale} page={page} />
   </>;
 }

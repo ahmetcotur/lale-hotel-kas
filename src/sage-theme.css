@@ -36,10 +36,55 @@ html:has(.home-editorial) { overflow-x: clip; }
   background-image: linear-gradient(110deg, var(--sage-light), transparent 72%);
 }
 .site-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  perspective: 920px;
   background-color: var(--sage-wash);
-  background-image: url('./art/lale-imprint.svg'), linear-gradient(115deg, var(--sage-light) 22%, var(--sage-leaf));
-  background-repeat: repeat, no-repeat;
+  background-image:
+    radial-gradient(ellipse 68% 85% at 10% 0%, rgb(249 252 245 / .76), transparent 68%),
+    radial-gradient(ellipse 50% 72% at 94% 92%, rgb(201 16 104 / .07), transparent 72%),
+    linear-gradient(122deg, var(--sage-light) 0%, var(--sage-wash) 52%, var(--sage-leaf) 100%);
+  background-repeat: no-repeat;
+  background-position: left top, right bottom, center;
+  background-size: 100% 100%, 100% 100%, 100% 100%;
   border-top-color: var(--sage-line);
+}
+.site-footer > .wrap {
+  position: relative;
+  z-index: 2;
+}
+.site-footer::after {
+  content: '';
+  position: absolute;
+  inset: auto -20px 0 auto;
+  z-index: 1;
+  inline-size: clamp(230px, 24vw, 350px);
+  aspect-ratio: 874 / 703;
+  background: url('./art/footer-bougainvillea.webp') right bottom / contain no-repeat;
+  pointer-events: none;
+  opacity: .94;
+  --breeze-px: 44%;
+  --breeze-py: 49%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transform:
+    translate3d(var(--breeze-px), var(--breeze-py), 0)
+    rotateZ(var(--breeze-rz, 0deg))
+    rotateY(var(--breeze-ry, 0deg))
+    rotateX(var(--breeze-rx, 0deg))
+    skewX(var(--breeze-skew, 0deg))
+    translate3d(calc(-1 * var(--breeze-px)), calc(-1 * var(--breeze-py)), 0);
+  filter: drop-shadow(0 6px 10px rgb(53 24 42 / 0.12));
+}
+.site-footer .hotel-social-icon {
+  background: rgb(255 255 255 / .78);
+  border-color: rgb(53 70 53 / .18);
+  box-shadow: 0 2px 10px rgb(53 70 53 / .08);
+}
+.site-footer .hotel-social-icon:hover {
+  background: var(--brand-primary-soft);
+  border-color: var(--brand-primary-hover);
 }
 .footer-bottom { border-top-color: var(--sage-line); }
 .home-editorial .home-nearby, .home-editorial .location-strip { border-top-color: var(--sage-line); }
@@ -72,18 +117,25 @@ html:has(.home-editorial) { overflow-x: clip; }
 .home-editorial .home-guide::after {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: 3;
   inline-size: var(--garden-width);
   aspect-ratio: 3 / 2;
   background: var(--garden-art) right top / 100% 100% no-repeat;
   transform: translate3d(0, var(--garden-y, 0px), 0) scale(var(--garden-flip-x, 1), var(--garden-flip-y, 1));
   pointer-events: none;
 }
+.home-editorial .home-hotel .home-story > :first-child,
+.home-editorial .home-breakfast .breakfast-copy,
+.home-editorial .home-spaces > h2,
+.home-editorial .home-guide .section-heading {
+  position: relative;
+  z-index: 4;
+}
 .home-editorial .garden-transition {
   /* An overlap, not a spacer: the original hero and booking stay adjacent. */
   block-size: 1px;
   margin-block-end: -1px;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 .home-editorial .garden-transition::before {
@@ -133,12 +185,68 @@ html:has(.home-editorial) { overflow-x: clip; }
   .home-editorial .home-hotel::before { inset-block-start: -30px; }
   .home-editorial .home-breakfast::before { inset-block-start: -22px; }
   .home-editorial .home-spaces::before { inset-block-start: -48px; }
+  .site-footer::after {
+    inset: auto -10px 44px auto;
+    inline-size: clamp(190px, 52vw, 290px);
+    opacity: .9;
+  }
 }
 @media (forced-colors: active) {
   .home-editorial .garden-transition { display: none; }
   .site-footer, .home-editorial .home-guide, .home-editorial .home-rooms {
     background-image: none;
   }
+  .site-footer::after,
   .home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces)::before,
   .home-editorial .home-guide::after { content: none; }
+}
+
+/* Always-on root-hinged 3D wind flex on branches without shifting left-side mirrors. */
+body:has(.home-editorial) {
+  overflow-x: clip;
+}
+.home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces, .home-guide) {
+  perspective: 920px;
+}
+.home-editorial :is(.garden-transition, .home-hotel, .home-spaces)::before {
+  --breeze-px: 48%;
+  --breeze-py: -26%;
+}
+.home-editorial .home-breakfast::before {
+  --breeze-px: -48%;
+  --breeze-py: -26%;
+}
+.home-editorial .home-guide::after {
+  --breeze-px: -48%;
+  --breeze-py: 26%;
+}
+.home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces)::before,
+.home-editorial .home-guide::after {
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transform:
+    translate3d(var(--breeze-px, 48%), var(--breeze-py, -26%), 0)
+    rotateZ(var(--breeze-rz, 0deg))
+    rotateY(var(--breeze-ry, 0deg))
+    rotateX(var(--breeze-rx, 0deg))
+    skewX(var(--breeze-skew, 0deg))
+    translate3d(calc(-1 * var(--breeze-px, 48%)), calc(-1 * var(--breeze-py, -26%)), 0)
+    translate3d(0, var(--garden-y, 0px), 0)
+    scale(var(--garden-flip-x, 1), var(--garden-flip-y, 1));
+  filter: drop-shadow(0 8px 12px rgb(53 24 42 / 0.13));
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-footer::after,
+  .home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces)::before,
+  .home-editorial .home-guide::after {
+    will-change: auto;
+    filter: none;
+  }
+  .site-footer::after {
+    transform: none;
+  }
+  .home-editorial :is(.garden-transition, .home-hotel, .home-breakfast, .home-spaces)::before,
+  .home-editorial .home-guide::after {
+    transform: translate3d(0, var(--garden-y, 0px), 0) scale(var(--garden-flip-x, 1), var(--garden-flip-y, 1));
+  }
 }

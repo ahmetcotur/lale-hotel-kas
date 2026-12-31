@@ -7,14 +7,16 @@ import googleReviews from '../data/googleReviews.json';
 import { homeHeroName, homeHeroSrcSet } from '../lib/heroPhoto.js';
 import { assetUrl, pathFor, titles } from '../lib/routes.js';
 
-export function Photo({ name, alt, priority = false, sizes: displaySizes = '100vw', className }) {
+export function Photo({ name, alt, priority = false, eager = false, sizes: displaySizes = '100vw', className }) {
   const [format, setFormat] = useState('webp');
   const image = useRef(null);
   function recover(failedImage) {
     setFormat(format === 'webp' && !failedImage.currentSrc.endsWith('.jpg') ? 'jpeg' : 'unavailable');
   }
   useEffect(() => {
-    if (image.current?.complete && !image.current.naturalWidth) recover(image.current);
+    const img = image.current;
+    if (!img || img.loading === 'lazy') return;
+    if (img.complete && img.currentSrc && !img.naturalWidth) recover(img);
   }, [format]);
   const [width, height] = sizes[name];
   const base = assetUrl('/assets/photos/' + name);
@@ -29,7 +31,7 @@ export function Photo({ name, alt, priority = false, sizes: displaySizes = '100v
     <picture className={className}>
       {format === 'webp' && <source type="image/webp" srcSet={source} sizes={displaySizes} />}
       <img key={format} ref={image} src={assetUrl('/assets/hotel/' + name + '.jpg')} alt={alt} width={width} height={height}
-        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined}
+        loading={priority || eager ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined}
         decoding={priority ? undefined : 'async'} onError={event => recover(event.currentTarget)} />
     </picture>
   );
@@ -82,7 +84,7 @@ export function SiteHeader({ locale, page, item }) {
         if (event.target === drawer.current) drawer.current.close();
       }}>
         <div className="drawer-inner">
-          <div className="drawer-top"><img loading="lazy" decoding="async" src={assetUrl('/assets/brand/lale-hotel-kas-nav.webp')} width="550" height="176" alt={hotel.name} /><button type="button" className="icon-button" aria-label={local(['Kapat', 'Close', 'Schließen'], locale)} onClick={() => drawer.current.close()}><X aria-hidden="true" /></button></div>
+          <div className="drawer-top"><img decoding="async" src={assetUrl('/assets/brand/lale-hotel-kas-nav.webp')} width="550" height="176" alt={hotel.name} /><button type="button" className="icon-button" aria-label={local(['Kapat', 'Close', 'Schließen'], locale)} onClick={() => drawer.current.close()}><X aria-hidden="true" /></button></div>
           <nav>{['home', ...nav, 'blog', 'booking'].map(key => <a href={pathFor(locale, key)} key={key}>{local(titles[key], locale)}</a>)}</nav>
         </div>
       </dialog>
@@ -131,7 +133,7 @@ export function SiteFooter({ locale, page }) {
       {page !== 'booking' && page !== 'home' && <div className="mobile-booking"><a href={pathFor(locale, 'booking')} className="button">{local(titles.booking, locale)}</a></div>}
       <footer className="site-footer" id="site-footer">
         <div className="wrap footer-grid">
-          <div><a href={pathFor(locale, 'home')}><img loading="lazy" decoding="async" src={assetUrl('/assets/brand/lale-hotel-kas-nav.webp')} width="550" height="176" alt={hotel.name} /></a><p>{hotel.address}</p><a href={'tel:' + hotel.tel}>{hotel.phone}</a><br /><a href={'mailto:' + hotel.email}>{hotel.email}</a></div>
+          <div><a href={pathFor(locale, 'home')}><img decoding="async" src={assetUrl('/assets/brand/lale-hotel-kas-nav.webp')} width="550" height="176" alt={hotel.name} /></a><p>{hotel.address}</p><a href={'tel:' + hotel.tel}>{hotel.phone}</a><br /><a href={'mailto:' + hotel.email}>{hotel.email}</a></div>
           <nav aria-label={local(['Otel', 'Hotel', 'Hotel'], locale)}>{['rooms', 'about', 'gallery', 'guide', 'blog', 'contact'].map(key => <a href={pathFor(locale, key)} key={key}>{local(titles[key], locale)}</a>)}</nav>
           <nav aria-label={local(['Politikalar', 'Policies', 'Hinweise'], locale)}>{['privacy', 'cookies', 'kvkk', 'cancellation'].map(key => <a href={pathFor(locale, key)} key={key}>{local(titles[key], locale)}</a>)}</nav>
         </div>

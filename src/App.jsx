@@ -6,6 +6,7 @@ import { metadata } from './lib/seo.js';
 import { track } from './lib/analytics.js';
 import { AnalyticsConsent } from './components/AnalyticsConsent.jsx';
 import { BreezeStage } from './components/BreezeStage.jsx';
+import { PaletteLab } from './components/PaletteLab.jsx';
 import { PageHeading, SiteFooter, SiteHeader } from './components/HotelUI.jsx';
 import { useHotelMotion } from './components/useHotelMotion.js';
 import { AboutPage, BlogPage, ContactPage, GalleryPage, GuidePage, HomePage, PolicyPage, PostPage, RoomPage, RoomsPage } from './pages/HotelPages.jsx';
@@ -72,6 +73,7 @@ export function App({ pathname }) {
       if (page === 'room') track('view_item', { items: [{ item_id: item.id, item_name: local(item.title, locale) }] });
     }} />
     {page === 'home' && <BreezeStage />}
+    <PaletteLab />
     <SiteFooter locale={locale} page={page} />
   </>;
 }

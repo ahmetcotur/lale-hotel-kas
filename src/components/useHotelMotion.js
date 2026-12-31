@@ -272,21 +272,65 @@ export function useHotelMotion(root, page) {
             });
           });
 
-          const storyPhoto = element.querySelector('.home-story .editorial-photo');
-          if (storyPhoto) {
-            gsap.fromTo(storyPhoto, { clipPath: 'inset(14% 0% 0% 0%)' }, {
-              clipPath: 'inset(0% 0% 0% 0%)',
-              ease: 'none',
-              scrollTrigger: { trigger: storyPhoto, start: 'top 92%', end: 'top 48%', scrub: true },
-            });
-            const storyImg = storyPhoto.querySelector('img');
-            if (storyImg) {
-              gsap.fromTo(storyImg, { scale: 1.12, yPercent: -5 }, {
-                scale: 1.02,
-                yPercent: 5,
-                ease: 'none',
-                scrollTrigger: { trigger: storyPhoto, start: 'top bottom', end: 'bottom top', scrub: true },
+          const dayNight = element.querySelector('[data-hotel-day-night]');
+          if (dayNight) {
+            const applyNight = (progress, lo, hi) => {
+              if (dayNight.dataset.manual) {
+                const startY = Number(dayNight.dataset.manualY || 0);
+                if (Math.abs(window.scrollY - startY) <= 35) return;
+                delete dayNight.dataset.manual;
+                delete dayNight.dataset.manualY;
+              }
+              let night = 0;
+              if (progress >= hi) night = 1;
+              else if (progress > lo) {
+                const t = (progress - lo) / (hi - lo);
+                night = t * t * (3 - 2 * t);
+              }
+              dayNight.style.setProperty('--hotel-night', night.toFixed(3));
+              const nextPhase = night >= 0.5 ? 'night' : 'day';
+              if (dayNight.dataset.phase !== nextPhase) {
+                dayNight.dataset.phase = nextPhase;
+                window.dispatchEvent(new CustomEvent('lale-hotel-phase', { detail: nextPhase }));
+              }
+            };
+
+            media.add('(min-width: 851px) and (prefers-reduced-motion: no-preference)', () => {
+              ScrollTrigger.create({
+                trigger: '.home-hotel-stage',
+                start: 'top 20%',
+                end: 'bottom 90%',
+                scrub: true,
+                onUpdate: self => applyNight(self.progress, 0.24, 0.76),
               });
+            });
+
+            media.add('(max-width: 850px) and (prefers-reduced-motion: no-preference)', () => {
+              ScrollTrigger.create({
+                trigger: dayNight,
+                start: 'top 72%',
+                end: 'top 22%',
+                scrub: true,
+                onUpdate: self => applyNight(self.progress, 0.22, 0.78),
+              });
+            });
+          } else {
+            const storyPhoto = element.querySelector('.home-story .editorial-photo');
+            if (storyPhoto) {
+              gsap.fromTo(storyPhoto, { clipPath: 'inset(14% 0% 0% 0%)' }, {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                ease: 'none',
+                scrollTrigger: { trigger: storyPhoto, start: 'top 92%', end: 'top 48%', scrub: true },
+              });
+              const storyImg = storyPhoto.querySelector('img');
+              if (storyImg) {
+                gsap.fromTo(storyImg, { scale: 1.12, yPercent: -5 }, {
+                  scale: 1.02,
+                  yPercent: 5,
+                  ease: 'none',
+                  scrollTrigger: { trigger: storyPhoto, start: 'top bottom', end: 'bottom top', scrub: true },
+                });
+              }
             }
           }
 

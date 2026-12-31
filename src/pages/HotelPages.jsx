@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Mail, Phone, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Mail, Moon, Phone, Search, Sun } from 'lucide-react';
 import { breakfastShowcase, dayInKasSteps, hotel, hotelHighlights, hotelNearby, hotelPhotography, hotelSpaces, local, parkingNote, rooms, posts, activities } from '../data/hotel.js';
 import { guidePhotos, guideCollections } from '../data/kasGuide.js';
 import guidePhotoCredits from '../data/guidePhotoCredits.json';
@@ -26,7 +26,64 @@ function BreakfastPhotos({ locale }) {
   </div>;
 }
 
-function HotelExterior({ locale, priority = false }) {
+function HotelExterior({ locale, priority = false, dayNight = false }) {
+  const [phase, setPhase] = useState('day');
+  const frameRef = useRef(null);
+
+  useEffect(() => {
+    if (!dayNight) return undefined;
+    const onPhase = event => {
+      if (event.detail === 'day' || event.detail === 'night') setPhase(event.detail);
+    };
+    window.addEventListener('lale-hotel-phase', onPhase);
+    return () => window.removeEventListener('lale-hotel-phase', onPhase);
+  }, [dayNight]);
+
+  function selectPhase(next) {
+    setPhase(next);
+    const fig = frameRef.current;
+    if (!fig) return;
+    fig.dataset.manual = next;
+    fig.dataset.manualY = String(window.scrollY);
+    fig.dataset.phase = next;
+    fig.style.setProperty('--hotel-night', next === 'night' ? '1' : '0');
+  }
+
+  if (dayNight) {
+    const dayAlt = local([
+      'Lale Hotel Kaş gündüz cephesi, Toros yamacı ve bahçe terası',
+      'Lale Hotel Kaş daytime facade with Taurus hillside and garden terrace',
+      'Tagesansicht der Fassade des Lale Hotel Kaş mit Taurus-Hang und Gartenterrasse',
+    ], locale);
+    const nightAlt = local([
+      'Lale Hotel Kaş akşam cephesi, ışıklı tabela ve sıcak balkon ışıkları',
+      'Lale Hotel Kaş evening facade with illuminated sign and warm balcony lights',
+      'Abendansicht des Lale Hotel Kaş mit beleuchtetem Schild und warmem Balkonlicht',
+    ], locale);
+    return <figure ref={frameRef} className="photo-figure hotel-exterior hotel-exterior-dn" data-hotel-day-night data-phase={phase}>
+      <div className="hotel-day-night">
+        <Photo name="otel-cephe-gunduz" alt={dayAlt} eager className="hotel-dn-layer hotel-dn-day" sizes="(min-width: 851px) 480px, 92vw" />
+        <Photo name="otel-cephe-gece" alt={nightAlt} eager className="hotel-dn-layer hotel-dn-night" sizes="(min-width: 851px) 480px, 92vw" />
+      </div>
+      <figcaption className="hotel-dn-caption">
+        <div className="hotel-dn-meta">
+          <span>{local(['Lale Hotel Kaş · Gündüzden akşama', 'Lale Hotel Kaş · Day to evening', 'Lale Hotel Kaş · Vom Tag zum Abend'], locale)}</span>
+          <span className="hotel-dn-meter" aria-hidden="true"><span className="hotel-dn-meter-bar" /></span>
+        </div>
+        <div className="hotel-dn-toggle" role="group" aria-label={local(['Gün ışığı görünümü', 'Lighting view', 'Tageslichtansicht'], locale)}>
+          <button type="button" className={'hotel-dn-btn' + (phase === 'day' ? ' is-active' : '')} aria-pressed={phase === 'day'} onClick={() => selectPhase('day')}>
+            <Sun size={13} aria-hidden="true" />
+            <span>{local(['Gündüz', 'Day', 'Tag'], locale)}</span>
+          </button>
+          <button type="button" className={'hotel-dn-btn' + (phase === 'night' ? ' is-active' : '')} aria-pressed={phase === 'night'} onClick={() => selectPhase('night')}>
+            <Moon size={13} aria-hidden="true" />
+            <span>{local(['Akşam', 'Evening', 'Abend'], locale)}</span>
+          </button>
+        </div>
+      </figcaption>
+    </figure>;
+  }
+
   const label = photoLabel(hotel.exterior, locale);
   return <figure className="photo-figure hotel-exterior">
     <Photo name={hotel.exterior} alt={label} priority={priority} className="editorial-photo" sizes="(min-width: 850px) 420px, (min-width: 470px) 420px, 92vw" />
@@ -51,7 +108,7 @@ function RoomCard({ room, locale, heading: Heading = 'h3', featured = false }) {
     <article className="room-card" data-room-card>
       <a className="room-card-link" href={pathFor(locale, 'room', room)}>
         <div className="card-photo">
-          <Photo name={room.photos[0]} alt="" sizes="(min-width: 900px) 34vw, (min-width: 650px) 50vw, 95vw" />
+          <Photo name={room.photos[0]} alt="" eager={featured} sizes="(min-width: 900px) 34vw, (min-width: 650px) 50vw, 95vw" />
         </div>
         <div className="room-card-body">
           {featured && <span className="room-feature">{local(room.feature, locale)}</span>}
@@ -209,7 +266,7 @@ function DayInKasScene({ locale }) {
           <div className="day-stage-frames">
             {dayInKasSteps.map((step, index) => (
               <figure key={step.photo} className="day-frame" data-day-frame={index}>
-                <Photo name={step.photo} alt="" sizes="(min-width: 900px) 46vw, 92vw" />
+                <Photo name={step.photo} alt="" eager sizes="(min-width: 900px) 46vw, 92vw" />
                 <figcaption className="day-frame-badge">
                   <span>{local(step.time, locale)}</span>
                   <span>{local(step.place, locale)}</span>
@@ -275,6 +332,7 @@ function HeroSlides({ locale }) {
               name={name}
               alt={index === 0 ? photoLabel(name, locale) : ''}
               priority={index === 0}
+              eager={index > 0}
               className={index === 0 ? 'hero-image' : 'hero-slide-image'}
             />
           </div>
@@ -327,7 +385,8 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
       </div>
 
       <section id={local(['hakkimizda', 'about-us', 'uber-uns'], locale)} className="wrap section home-hotel">
-        <div className="home-story">
+        <div className="home-hotel-stage">
+          <div className="home-story">
           <div>
             <span className="eyebrow">Lale Hotel Kaş</span>
             <h2>{local(['Bir aile. Bir adres. Bir dolu hatıra.', 'One family. One place. So many memories.', 'Eine Familie. Ein Ort. Viele Erinnerungen.'], locale)}</h2>
@@ -338,7 +397,8 @@ export function HomePage({ locale, stay, setStay, onSearch }) {
               <Link locale={locale} page="gallery">{local(['Otel fotoğrafları', 'Hotel photos', 'Hotelfotos'], locale)}</Link>
             </div>
           </div>
-          <HotelExterior locale={locale} />
+          <HotelExterior locale={locale} dayNight />
+          </div>
         </div>
         <div className="home-nearby">
           <h3>{local(['Otele ne kadar yakın?', 'How far from the hotel?', 'Wie weit ist es vom Hotel?'], locale)}</h3>

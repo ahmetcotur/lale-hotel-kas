@@ -294,5 +294,13 @@
   "kas-deniz-dalga": [
     1920,
     1275
+  ],
+  "otel-cephe-gunduz": [
+    864,
+    1152
+  ],
+  "otel-cephe-gece": [
+    864,
+    1152
   ]
 }

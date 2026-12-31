@@ -15,7 +15,7 @@ try {
     page.on('response', res => { if (res.status() === 200) requested.push(res.url()); });
     const response = await page.goto(base + '/tr/');
     assert.equal(response.status(), 200);
-    const hero = page.locator('.hero img');
+    const hero = page.locator('.hero .hero-image img');
     await hero.evaluate(img => img.decode());
     assert.match(await hero.evaluate(img => img.currentSrc), /kas-kiyi-drone-fast-(800|1280|1920)\.webp$/);
     assert.equal(await page.locator('link[rel="preload"][imagesrcset*="kas-kiyi-drone-fast"]').count(), 1);

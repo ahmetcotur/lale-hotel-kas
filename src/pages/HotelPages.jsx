@@ -238,11 +238,71 @@ function DayInKasScene({ locale }) {
   );
 }
 
+function HeroSlides({ locale }) {
+  const slides = hotel.heroSlides ?? [hotel.hero];
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+    const start = () => {
+      clearInterval(timer);
+      if (!reduced.matches) {
+        timer = setInterval(() => {
+          setActive(current => (current + 1) % slides.length);
+        }, 7500);
+      }
+    };
+    start();
+    reduced.addEventListener('change', start);
+    return () => {
+      clearInterval(timer);
+      reduced.removeEventListener('change', start);
+    };
+  }, [slides.length]);
+
+  return (
+    <>
+      <div className="hero-slides">
+        {slides.map((name, index) => (
+          <div
+            key={name}
+            className={'hero-slide' + (index === active ? ' is-active' : '')}
+            aria-hidden={index !== active || undefined}
+          >
+            <Photo
+              name={name}
+              alt={index === 0 ? photoLabel(name, locale) : ''}
+              priority={index === 0}
+              className={index === 0 ? 'hero-image' : 'hero-slide-image'}
+            />
+          </div>
+        ))}
+      </div>
+      {slides.length > 1 && (
+        <div className="hero-slide-dots" role="group" aria-label={local(['Hero görselleri', 'Hero photos', 'Hero-Fotos'], locale)}>
+          {slides.map((name, index) => (
+            <button
+              key={name}
+              type="button"
+              className={'hero-slide-dot' + (index === active ? ' is-active' : '')}
+              aria-pressed={index === active}
+              aria-label={local(['Görsel', 'Photo', 'Foto'], locale) + ' ' + (index + 1) + ' / ' + slides.length}
+              onClick={() => setActive(index)}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function HomePage({ locale, stay, setStay, onSearch }) {
   return (
     <>
       <section id={local(['ana-sayfa', 'home', 'startseite'], locale)} className="hero story-hero">
-        <Photo name={hotel.hero} alt={photoLabel(hotel.hero, locale)} priority className="hero-image" />
+        <HeroSlides locale={locale} />
         <div className="wrap hero-content">
           <div className="hero-copy">
             <p className="eyebrow hero-location">Küçükçakıl · Kaş · {local(['1970’lerden beri', 'Since the 1970s', 'Seit den 1970ern'], locale)}</p>

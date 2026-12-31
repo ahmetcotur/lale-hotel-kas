@@ -29,11 +29,11 @@ export function useHotelMotion(root, page) {
 
         if (page === 'home') {
           const hero = element.querySelector('.hero');
-          const heroImage = hero?.querySelector('.hero-image img');
+          const heroMedia = hero?.querySelector('.hero-slides') ?? hero?.querySelector('.hero-image img');
           const heroCopy = hero?.querySelector('.hero-copy');
-          if (heroImage) {
-            gsap.fromTo(heroImage, { scale: 1.04, yPercent: 0 }, {
-              scale: 1.2,
+          if (heroMedia) {
+            gsap.fromTo(heroMedia, { scale: 1.04, yPercent: 0 }, {
+              scale: 1.18,
               yPercent: 7,
               ease: 'none',
               scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },

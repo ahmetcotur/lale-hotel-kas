@@ -17,6 +17,7 @@ export const hotel = {
   tripadvisor: 'https://www.tripadvisor.com.tr/Hotel_Review-g297965-d12502186-Reviews-Lale_Hotel-Kas_Turkish_Mediterranean_Coast.html',
   whatsapp: 'https://wa.me/905332153595',
   hero: 'kas-kiyi-drone',
+  heroSlides: ['kas-kiyi-drone', 'kas-deniz-dalga'],
   exterior: 'otel-dis-cephe',
   breakfast: 'kahvalti-bufe-yeni',
   boat: 'kas-tekne-turu-1350x625',
@@ -26,6 +27,7 @@ export const breakfastShowcase = [hotel.breakfast, 'kahvalti-teras-masasi', 'kah
 
 export const hotelPhotography = [
   { group: 'view', name: hotel.hero, label: ['Kaş kıyısının havadan görünümü', 'Aerial view of the Kaş coast', 'Luftaufnahme der Küste von Kaş'] },
+  { group: 'view', name: 'kas-deniz-dalga', label: ['Kaş kıyısında turkuaz Akdeniz dalgaları', 'Turquoise Mediterranean waves on the Kaş shore', 'Türkisfarbene Mittelmeerwellen an der Küste von Kaş'] },
   { group: 'view', name: 'meis-balkon-yeni', label: ['Balkondan Meis manzarası', 'Meis seen from the balcony', 'Blick vom Balkon auf Meis'] },
   { group: 'hotel', name: 'otel-bahce-terrasi', label: ['Otelin bahçe terası', 'The hotel’s garden terrace', 'Die Gartenterrasse des Hotels'] },
   { group: 'hotel', name: hotel.exterior, label: ['Bahçeden Lale Hotel Kaş’ın dış cephesi', 'The hotel exterior seen from the garden', 'Die Hotelfassade vom Garten aus'] },
